@@ -59,6 +59,7 @@
     let reorderTimer = null;
     let reorderPending = false;
     let pendingOrder = null;
+    let currentView = "list";
     let deferredInstallPrompt = null;
     let scanStream = null;
     let scanTimer = null;
@@ -91,10 +92,23 @@
         elements.scanDialog.addEventListener("close", stopScan);
         window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
         window.addEventListener("appinstalled", handleAppInstalled);
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+        window.addEventListener("pageshow", handlePageShow);
+    }
+
+    function handleVisibilityChange() {
+        if (document.visibilityState === "visible") setView("list");
+    }
+
+    function handlePageShow(event) {
+        if (event.persisted) setView("list");
     }
 
     function setView(view) {
         if (view !== "register" && view !== "list") return;
+
+        const changed = currentView !== view;
+        currentView = view;
 
         elements.views.forEach((section) => {
             section.hidden = section.dataset.view !== view;
@@ -111,7 +125,7 @@
         });
 
         if (view === "list") renderList();
-        window.scrollTo({ top: 0 });
+        if (changed) window.scrollTo({ top: 0 });
     }
 
     function handleFormSubmit(event) {
@@ -158,7 +172,7 @@
 
         const total = products.length;
         elements.navBadge.hidden = total === 0;
-        elements.navBadge.textContent = total > 99 ? "99+" : String(total);
+        elements.navBadge.textContent = total > 999 ? "999+" : String(total);
     }
 
     function renderList() {
