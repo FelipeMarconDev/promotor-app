@@ -167,6 +167,9 @@
       if (!query) return true;
       return normalize(product.name).includes(query) || product.barcode.includes(query);
     });
+    visibleProducts.sort(
+      (first, second) => second.quantity - first.quantity || second.updatedAt - first.updatedAt,
+    );
     const totalUnits = products.reduce((sum, product) => sum + product.quantity, 0);
 
     elements.listCount.textContent = formatCount(products.length, "item", "itens");

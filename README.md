@@ -22,6 +22,8 @@ Os produtos ficam salvos apenas no aparelho, em `localStorage` (`promoter.produc
 
 O cadastro guarda apenas código e nome. Cada produto entra na lista com 0 unidades, e a quantidade é ajustada pelos botões da própria lista.
 
+A lista é exibida por quantidade, da maior para a menor. Em caso de empate, aparece primeiro o item alterado mais recentemente.
+
 ## Código de barras
 
 Itens com um código EAN-13 válido (13 dígitos com dígito verificador correto) mostram o código de barras gerado localmente em SVG, sem bibliotecas externas. Códigos de outros formatos continuam aparecendo apenas como texto.
