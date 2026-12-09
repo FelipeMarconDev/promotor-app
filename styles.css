@@ -346,7 +346,7 @@ input:focus {
 }
 
 .product-card {
-  padding: 14px;
+  padding: 14px 14px 10px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -385,6 +385,7 @@ input:focus {
 .product-barcode {
   flex: 1 0 100%;
   min-width: 0;
+  margin-top: 6px;
 }
 
 .product-barcode.has-barcode {
