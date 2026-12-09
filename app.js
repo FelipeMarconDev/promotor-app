@@ -703,7 +703,7 @@
     function handleAppInstalled() {
         deferredInstallPrompt = null;
         elements.installButton.hidden = true;
-        showToast("APP Promotor instalado.");
+        showToast("Promotor APP instalado.");
     }
 
     async function startScan() {

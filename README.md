@@ -1,4 +1,4 @@
-# APP Promotor
+# Promotor APP
 
 App mobile (PWA) para cadastrar códigos de barras dos produtos e organizar as quantidades que precisam ser trazidas do depósito. Funciona offline depois da primeira visita e pode ser instalado no Android.
 

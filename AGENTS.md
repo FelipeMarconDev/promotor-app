@@ -2,7 +2,7 @@
 
 ## Project
 
-- `APP Promotor` is a mobile-only PWA for registering product barcodes and tracking quantities to bring from the warehouse.
+- `Promotor APP` is a mobile-only PWA for registering product barcodes and tracking quantities to bring from the warehouse.
 - Vanilla HTML/CSS/JS: no build step, dependencies, tests, or lint config. Keep it that way unless the user confirms a toolchain.
 - UI copy is pt-BR; variables and other code identifiers are English.
 

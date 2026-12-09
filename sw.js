@@ -1,4 +1,4 @@
-const CACHE_NAME = "promotor-shell-v14";
+const CACHE_NAME = "promotor-shell-v15";
 const APP_SHELL = [
     "./",
     "./index.html",
@@ -57,7 +57,7 @@ self.addEventListener("fetch", (event) => {
                     return (
                         (await caches.match("./index.html")) ||
                         (await caches.match("./")) ||
-                        new Response("APP Promotor indisponível offline.", {
+                        new Response("Promotor APP indisponível offline.", {
                             status: 503,
                             headers: { "Content-Type": "text/plain; charset=utf-8" },
                         })
