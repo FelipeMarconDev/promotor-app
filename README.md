@@ -22,7 +22,7 @@ Os produtos ficam salvos apenas no aparelho, em `localStorage` (`promoter.produc
 
 O cadastro guarda apenas código e nome. Cada produto entra na lista com 0 unidades, e a quantidade é ajustada pelos botões da própria lista.
 
-A lista é exibida por quantidade, da maior para a menor. Em caso de empate, aparece primeiro o item alterado mais recentemente.
+A lista é exibida por quantidade, da maior para a menor. Em caso de empate, aparece primeiro o item alterado mais recentemente. Depois de mudar a quantidade, a reordenação só acontece 1,5 s após o último clique, para o item não mudar de lugar enquanto o usuário ajusta.
 
 ## Código de barras
 

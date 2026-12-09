@@ -4,6 +4,7 @@
   const STORAGE_KEY = "promoter.products.v1";
   const MIN_QUANTITY = 0;
   const MAX_QUANTITY = 999;
+  const REORDER_DELAY = 1500;
 
   const EAN13_LEFT_ODD = [
     "0001101", "0011001", "0010011", "0111101", "0100011",
@@ -56,6 +57,9 @@
 
   let products = loadProducts();
   let toastTimer = null;
+  let reorderTimer = null;
+  let reorderPending = false;
+  let pendingOrder = null;
   let deferredInstallPrompt = null;
   let scanStream = null;
   let scanTimer = null;
@@ -167,9 +171,18 @@
       if (!query) return true;
       return normalize(product.name).includes(query) || product.barcode.includes(query);
     });
-    visibleProducts.sort(
-      (first, second) => second.quantity - first.quantity || second.updatedAt - first.updatedAt,
-    );
+    if (reorderPending && pendingOrder) {
+      const rank = new Map(pendingOrder.map((barcode, index) => [barcode, index]));
+      visibleProducts.sort(
+        (first, second) =>
+          (rank.get(first.barcode) ?? Number.MAX_SAFE_INTEGER) -
+          (rank.get(second.barcode) ?? Number.MAX_SAFE_INTEGER),
+      );
+    } else {
+      visibleProducts.sort(
+        (first, second) => second.quantity - first.quantity || second.updatedAt - first.updatedAt,
+      );
+    }
     const totalUnits = products.reduce((sum, product) => sum + product.quantity, 0);
 
     elements.listCount.textContent = formatCount(products.length, "item", "itens");
@@ -348,12 +361,14 @@
         product.quantity = clampQuantity(product.quantity + 1);
         product.updatedAt = Date.now();
         saveProducts();
+        scheduleReorder();
         render();
         break;
       case "decrease":
         product.quantity = clampQuantity(product.quantity - 1);
         product.updatedAt = Date.now();
         saveProducts();
+        scheduleReorder();
         render();
         break;
       case "remove":
@@ -365,6 +380,22 @@
         }
         break;
     }
+  }
+
+  function scheduleReorder() {
+    if (!reorderPending) {
+      pendingOrder = Array.from(elements.list.children, (card) => card.dataset.barcode);
+    }
+
+    reorderPending = true;
+    window.clearTimeout(reorderTimer);
+
+    reorderTimer = window.setTimeout(() => {
+      reorderTimer = null;
+      reorderPending = false;
+      pendingOrder = null;
+      render();
+    }, REORDER_DELAY);
   }
 
   function clearSearch() {
