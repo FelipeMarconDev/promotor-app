@@ -432,6 +432,20 @@ input:focus {
   background: var(--danger-soft);
 }
 
+.product-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.edit-button {
+  color: #2563eb;
+}
+
+.edit-button:active {
+  background: rgba(37, 99, 235, 0.12);
+}
+
 .product-bottom {
   display: flex;
   align-items: center;

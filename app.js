@@ -227,6 +227,14 @@
     remove.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "icon-button edit-button";
+    edit.dataset.action = "edit";
+    edit.setAttribute("aria-label", `Editar nome de ${product.name || product.barcode}`);
+    edit.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+
     const barcode = document.createElement("div");
     barcode.className = "product-barcode";
 
@@ -265,7 +273,10 @@
     increase.disabled = product.quantity >= MAX_QUANTITY;
 
     stepper.append(decrease, output, increase);
-    bottom.append(remove, stepper);
+    const actions = document.createElement("div");
+    actions.className = "product-actions";
+    actions.append(remove, edit);
+    bottom.append(actions, stepper);
     item.append(top, bottom);
 
     return item;
@@ -366,7 +377,21 @@
           showToast("Produto removido da lista.");
         }
         break;
+      case "edit":
+        editProductName(product);
+        break;
     }
+  }
+
+  function editProductName(product) {
+    const name = window.prompt("Editar nome do produto", product.name || "");
+    if (name === null) return;
+
+    product.name = name.trim().slice(0, 120);
+    product.updatedAt = Date.now();
+    saveProducts();
+    render();
+    showToast(product.name ? "Nome do produto atualizado." : "Nome do produto removido.");
   }
 
   function scheduleReorder() {
