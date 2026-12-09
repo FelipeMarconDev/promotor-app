@@ -42,6 +42,9 @@
     searchEmpty: document.querySelector("#search-empty"),
     clearSearch: document.querySelector("#clear-search"),
     clearList: document.querySelector("#clear-list"),
+    importButton: document.querySelector("#import-button"),
+    exportButton: document.querySelector("#export-button"),
+    importInput: document.querySelector("#import-input"),
     installButton: document.querySelector("#install-button"),
     scanButton: document.querySelector("#scan-button"),
     scanDialog: document.querySelector("#scan-dialog"),
@@ -76,6 +79,9 @@
     elements.listSearch.addEventListener("input", renderList);
     elements.clearSearch.addEventListener("click", clearSearch);
     elements.clearList.addEventListener("click", clearList);
+    elements.importButton.addEventListener("click", openImportPicker);
+    elements.importInput.addEventListener("change", handleImportFile);
+    elements.exportButton.addEventListener("click", exportCsv);
     elements.installButton.addEventListener("click", handleInstallClick);
     elements.scanButton.addEventListener("click", startScan);
     elements.closeScan.addEventListener("click", stopScan);
@@ -186,6 +192,7 @@
     elements.list.hidden = !hasProducts || visibleProducts.length === 0;
     elements.searchField.hidden = !hasProducts;
     elements.clearList.hidden = !hasProducts;
+    elements.exportButton.disabled = !hasProducts;
   }
 
   function createProductItem(product) {
@@ -371,6 +378,160 @@
     saveProducts();
     render();
     showToast("Lista limpa.");
+  }
+
+  function openImportPicker() {
+    elements.importInput.value = "";
+    elements.importInput.click();
+  }
+
+  async function handleImportFile() {
+    const file = elements.importInput.files[0];
+    elements.importInput.value = "";
+    if (!file) return;
+
+    try {
+      importCsv(await file.text());
+    } catch (error) {
+      console.warn("Não foi possível ler o arquivo CSV.", error);
+      showToast("Não foi possível ler o arquivo CSV.");
+    }
+  }
+
+  function importCsv(text) {
+    const rows = parseCsv(text.replace(/^\uFEFF/, ""));
+    const header = rows[0];
+
+    if (
+      header &&
+      normalize(String(header[0] ?? "")) === "product" &&
+      normalize(String(header[1] ?? "")) === "barcode"
+    ) {
+      rows.shift();
+    }
+
+    const knownBarcodes = new Set(products.map((product) => product.barcode));
+    const imported = [];
+    let skipped = 0;
+
+    rows.forEach((row) => {
+      const name = String(row[0] ?? "").trim().slice(0, 120);
+      const barcode = String(row[1] ?? "").trim();
+
+      if (!barcode) return;
+
+      if (knownBarcodes.has(barcode)) {
+        skipped += 1;
+        return;
+      }
+
+      knownBarcodes.add(barcode);
+      const now = Date.now();
+      imported.push({
+        barcode,
+        name,
+        quantity: MIN_QUANTITY,
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+
+    if (imported.length === 0) {
+      showToast(
+        skipped > 0
+          ? "Todos os códigos do arquivo já estão na lista."
+          : "Nenhum código encontrado no arquivo CSV.",
+      );
+      return;
+    }
+
+    const previousProducts = products;
+    products = imported.concat(products);
+
+    if (!saveProducts()) {
+      products = previousProducts;
+      return;
+    }
+
+    render();
+    const skippedText =
+      skipped > 0
+        ? ` · ${formatCount(skipped, "código já estava", "códigos já estavam")} na lista`
+        : "";
+    showToast(`${formatCount(imported.length, "item importado", "itens importados")}${skippedText}.`);
+  }
+
+  function exportCsv() {
+    if (products.length === 0) return;
+
+    const rows = ["product,barcode"];
+    products.forEach((product) => {
+      rows.push(`${escapeCsvField(product.name)},${escapeCsvField(product.barcode)}`);
+    });
+
+    const csv = `\uFEFF${rows.join("\r\n")}\r\n`;
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "promotor-lista.csv";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Lista exportada para CSV.");
+  }
+
+  function escapeCsvField(value) {
+    const text = String(value ?? "");
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
+
+    for (let index = 0; index < text.length; index += 1) {
+      const character = text[index];
+
+      if (inQuotes) {
+        if (character === '"') {
+          if (text[index + 1] === '"') {
+            field += '"';
+            index += 1;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += character;
+        }
+        continue;
+      }
+
+      if (character === '"') {
+        inQuotes = true;
+      } else if (character === ",") {
+        row.push(field);
+        field = "";
+      } else if (character === "\n" || character === "\r") {
+        if (character === "\r" && text[index + 1] === "\n") index += 1;
+        row.push(field);
+        field = "";
+        if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+        row = [];
+      } else {
+        field += character;
+      }
+    }
+
+    if (field !== "" || row.length > 0) {
+      row.push(field);
+      if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+    }
+
+    return rows;
   }
 
   function clampQuantity(value) {

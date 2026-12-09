@@ -26,6 +26,10 @@ O cadastro guarda apenas código e nome. Cada produto entra na lista com 0 unida
 
 Itens com um código EAN-13 válido (13 dígitos com dígito verificador correto) mostram o código de barras gerado localmente em SVG, sem bibliotecas externas. Códigos de outros formatos continuam aparecendo apenas como texto.
 
+## Importar e exportar
+
+Na aba Lista, os botões **Importar CSV** e **Exportar CSV** trocam a lista em formato CSV com as colunas `product,barcode`. A importação adiciona apenas os códigos que ainda não estão na lista, com 0 unidades; os códigos já cadastrados são ignorados. A exportação gera o arquivo `promotor-lista.csv` para a pasta de downloads do navegador.
+
 ## Estrutura
 
 - `index.html` — interface de cadastro, lista de retirada e leitor de código.

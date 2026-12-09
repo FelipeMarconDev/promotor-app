@@ -138,6 +138,22 @@
           </div>
 
           <button class="text-button text-button-danger" id="clear-list" type="button" hidden>Limpar lista</button>
+
+          <div class="list-actions">
+            <button class="button button-secondary" id="import-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+              </svg>
+              <span>Importar CSV</span>
+            </button>
+            <button class="button button-secondary" id="export-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21V9M7 14l5-5 5 5M5 3h14" />
+              </svg>
+              <span>Exportar CSV</span>
+            </button>
+          </div>
+          <input id="import-input" type="file" accept=".csv,text/csv" hidden />
         </section>
       </main>
 

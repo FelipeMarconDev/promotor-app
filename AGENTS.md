@@ -25,6 +25,7 @@
 
 - Products persist only in `localStorage` under `promoter.products.v1`; there is no backend or sync.
 - Shape: `{ barcode, name, quantity, createdAt, updatedAt }`; quantity is clamped to 0–999. The register form creates products with quantity 0; quantity is adjusted only from the list.
+- CSV import/export lives in the list view (`product,barcode` header). Import adds only unknown barcodes with quantity 0; export downloads a UTF-8 CSV.
 - Changing the key or shape requires a migration or an explicit reset.
 
 ## PWA gotchas
