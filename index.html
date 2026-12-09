@@ -1,200 +1,200 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b1119" />
-    <meta
-      name="description"
-      content="Cadastre códigos de barras e organize os produtos a trazer do depósito."
-    />
-    <title>APP Promotor</title>
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
-    <link rel="stylesheet" href="./styles.css" />
-    <script src="./app.js" defer></script>
-  </head>
-  <body>
-    <div class="app-shell">
-      <header class="app-header">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M4 5v14M7.5 5v14M11.5 5v14M15 5v10M18.5 5v14M21 5v14" />
-            </svg>
-          </span>
-          <div class="brand-copy">
-            <h1>APP Promotor</h1>
-            <p>Depósito &amp; códigos de barras</p>
-          </div>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#0b1119" />
+        <meta
+            name="description"
+            content="Cadastre códigos de barras e organize os produtos a trazer do depósito."
+        />
+        <title>APP Promotor</title>
+        <link rel="manifest" href="./manifest.webmanifest" />
+        <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+        <link rel="stylesheet" href="./styles.css" />
+        <script src="./app.js" defer></script>
+    </head>
+    <body>
+        <div class="app-shell">
+            <header class="app-header">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M4 5v14M7.5 5v14M11.5 5v14M15 5v10M18.5 5v14M21 5v14" />
+                        </svg>
+                    </span>
+                    <div class="brand-copy">
+                        <h1>APP Promotor</h1>
+                        <p>Depósito &amp; códigos de barras</p>
+                    </div>
+                </div>
+                <button class="install-button" id="install-button" type="button" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                    </svg>
+                    <span>Instalar</span>
+                </button>
+            </header>
+
+            <main class="app-main">
+                <section class="view" data-view="register" aria-labelledby="register-title">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Novo item</p>
+                            <h2 id="register-title">Cadastrar produto</h2>
+                        </div>
+                    </div>
+
+                    <form class="card form-card" id="product-form">
+                        <label class="field-label" for="barcode">Código de barras</label>
+                        <div class="input-row">
+                            <input
+                                id="barcode"
+                                name="barcode"
+                                type="text"
+                                inputmode="numeric"
+                                autocomplete="off"
+                                autocapitalize="off"
+                                spellcheck="false"
+                                enterkeyhint="next"
+                                placeholder="Ex.: 7891000100103"
+                                maxlength="64"
+                                pattern=".*\S.*"
+                                title="Informe um código de barras válido."
+                                required
+                            />
+                            <button class="button button-secondary scan-button" id="scan-button" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />
+                                </svg>
+                                <span>Escanear</span>
+                            </button>
+                        </div>
+                        <p class="field-hint">Digite ou leia o código impresso na embalagem.</p>
+
+                        <label class="field-label" for="product-name">Nome do produto</label>
+                        <input
+                            id="product-name"
+                            name="name"
+                            type="text"
+                            autocomplete="off"
+                            enterkeyhint="next"
+                            placeholder="Ex.: Arroz 5 kg"
+                            maxlength="120"
+                        />
+
+                        <button class="button button-primary submit-button" type="submit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                            Adicionar à lista
+                        </button>
+                        <p class="form-note">Os dados ficam salvos apenas neste aparelho. O app funciona offline depois da primeira visita.</p>
+                    </form>
+                </section>
+
+                <section class="view" data-view="list" aria-labelledby="list-title" hidden>
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="list-title">Lista de Produtos</h2>
+                        </div>
+                        <span class="count-pill" id="list-count">0 itens</span>
+                    </div>
+
+                    <div class="search-field">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-3.5-3.5" />
+                        </svg>
+                        <input
+                            id="list-search"
+                            type="search"
+                            placeholder="Buscar produto ou código"
+                            aria-label="Buscar na lista"
+                            autocomplete="off"
+                        />
+                    </div>
+
+                    <ul class="product-list" id="product-list"></ul>
+
+                    <div class="empty-state" id="empty-state" hidden>
+                        <div class="empty-state-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m4 7 8-4 8 4-8 4-8-4Z" />
+                                <path d="m4 7v10l8 4 8-4V7M12 11v10" />
+                            </svg>
+                        </div>
+                        <h3>Sua lista está vazia</h3>
+                        <p>Cadastre o primeiro produto para começar a organizar a retirada do depósito.</p>
+                        <button class="button button-primary" type="button" data-view-target="register">Cadastrar produto</button>
+                    </div>
+
+                    <div class="empty-state empty-state-small" id="search-empty" hidden>
+                        <p>Nenhum produto encontrado para esta busca.</p>
+                        <button class="text-button" id="clear-search" type="button">Limpar busca</button>
+                    </div>
+
+                    <button class="text-button text-button-danger" id="clear-list" type="button" hidden>Limpar lista</button>
+
+                    <div class="list-actions">
+                        <button class="button button-secondary" id="import-button" type="button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                            </svg>
+                            <span>Importar CSV</span>
+                        </button>
+                        <button class="button button-secondary" id="export-button" type="button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 21V9M7 14l5-5 5 5M5 3h14" />
+                            </svg>
+                            <span>Exportar CSV</span>
+                        </button>
+                    </div>
+                    <input id="import-input" type="file" accept=".csv,text/csv" hidden />
+                </section>
+            </main>
+
+            <nav class="bottom-nav" aria-label="Navegação principal">
+                <button class="nav-button is-active" type="button" data-view-target="register" aria-current="page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8" />
+                        <path d="M12 8v8M8 12h8" />
+                    </svg>
+                    <span>Cadastrar</span>
+                </button>
+                <button class="nav-button" type="button" data-view-target="list">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+                    </svg>
+                    <span>Lista</span>
+                    <span class="nav-badge" id="nav-badge" hidden>0</span>
+                </button>
+            </nav>
         </div>
-        <button class="install-button" id="install-button" type="button" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
-          </svg>
-          <span>Instalar</span>
-        </button>
-      </header>
 
-      <main class="app-main">
-        <section class="view" data-view="register" aria-labelledby="register-title">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">Novo item</p>
-              <h2 id="register-title">Cadastrar produto</h2>
+        <dialog class="scan-dialog" id="scan-dialog" aria-labelledby="scan-title">
+            <div class="scan-shell">
+                <div class="scan-topbar">
+                    <div>
+                        <p class="eyebrow">Leitor</p>
+                        <h2 id="scan-title">Escanear código</h2>
+                    </div>
+                    <button class="icon-button icon-button-light" id="close-scan" type="button" aria-label="Fechar leitor">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="m6 6 12 12M18 6 6 18" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="scan-viewport">
+                    <video id="scan-video" playsinline muted></video>
+                    <div class="scan-reticle" aria-hidden="true"></div>
+                    <p class="scan-status" id="scan-status">Abrindo câmera...</p>
+                </div>
+                <p class="scan-help">Se a leitura não funcionar, feche e digite o código manualmente.</p>
             </div>
-          </div>
+        </dialog>
 
-          <form class="card form-card" id="product-form">
-            <label class="field-label" for="barcode">Código de barras</label>
-            <div class="input-row">
-              <input
-                id="barcode"
-                name="barcode"
-                type="text"
-                inputmode="numeric"
-                autocomplete="off"
-                autocapitalize="off"
-                spellcheck="false"
-                enterkeyhint="next"
-                placeholder="Ex.: 7891000100103"
-                maxlength="64"
-                pattern=".*\S.*"
-                title="Informe um código de barras válido."
-                required
-              />
-              <button class="button button-secondary scan-button" id="scan-button" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />
-                </svg>
-                <span>Escanear</span>
-              </button>
-            </div>
-            <p class="field-hint">Digite ou leia o código impresso na embalagem.</p>
-
-            <label class="field-label" for="product-name">Nome do produto</label>
-            <input
-              id="product-name"
-              name="name"
-              type="text"
-              autocomplete="off"
-              enterkeyhint="next"
-              placeholder="Ex.: Arroz 5 kg"
-              maxlength="120"
-            />
-
-            <button class="button button-primary submit-button" type="submit">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              Adicionar à lista
-            </button>
-            <p class="form-note">Os dados ficam salvos apenas neste aparelho. O app funciona offline depois da primeira visita.</p>
-          </form>
-        </section>
-
-        <section class="view" data-view="list" aria-labelledby="list-title" hidden>
-          <div class="section-heading">
-            <div>
-              <h2 id="list-title">Lista de Produtos</h2>
-            </div>
-            <span class="count-pill" id="list-count">0 itens</span>
-          </div>
-
-          <div class="search-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              id="list-search"
-              type="search"
-              placeholder="Buscar produto ou código"
-              aria-label="Buscar na lista"
-              autocomplete="off"
-            />
-          </div>
-
-          <ul class="product-list" id="product-list"></ul>
-
-          <div class="empty-state" id="empty-state" hidden>
-            <div class="empty-state-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m4 7 8-4 8 4-8 4-8-4Z" />
-                <path d="m4 7v10l8 4 8-4V7M12 11v10" />
-              </svg>
-            </div>
-            <h3>Sua lista está vazia</h3>
-            <p>Cadastre o primeiro produto para começar a organizar a retirada do depósito.</p>
-            <button class="button button-primary" type="button" data-view-target="register">Cadastrar produto</button>
-          </div>
-
-          <div class="empty-state empty-state-small" id="search-empty" hidden>
-            <p>Nenhum produto encontrado para esta busca.</p>
-            <button class="text-button" id="clear-search" type="button">Limpar busca</button>
-          </div>
-
-          <button class="text-button text-button-danger" id="clear-list" type="button" hidden>Limpar lista</button>
-
-          <div class="list-actions">
-            <button class="button button-secondary" id="import-button" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
-              </svg>
-              <span>Importar CSV</span>
-            </button>
-            <button class="button button-secondary" id="export-button" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 21V9M7 14l5-5 5 5M5 3h14" />
-              </svg>
-              <span>Exportar CSV</span>
-            </button>
-          </div>
-          <input id="import-input" type="file" accept=".csv,text/csv" hidden />
-        </section>
-      </main>
-
-      <nav class="bottom-nav" aria-label="Navegação principal">
-        <button class="nav-button is-active" type="button" data-view-target="register" aria-current="page">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="8" />
-            <path d="M12 8v8M8 12h8" />
-          </svg>
-          <span>Cadastrar</span>
-        </button>
-        <button class="nav-button" type="button" data-view-target="list">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
-          </svg>
-          <span>Lista</span>
-          <span class="nav-badge" id="nav-badge" hidden>0</span>
-        </button>
-      </nav>
-    </div>
-
-    <dialog class="scan-dialog" id="scan-dialog" aria-labelledby="scan-title">
-      <div class="scan-shell">
-        <div class="scan-topbar">
-          <div>
-            <p class="eyebrow">Leitor</p>
-            <h2 id="scan-title">Escanear código</h2>
-          </div>
-          <button class="icon-button icon-button-light" id="close-scan" type="button" aria-label="Fechar leitor">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
-        </div>
-        <div class="scan-viewport">
-          <video id="scan-video" playsinline muted></video>
-          <div class="scan-reticle" aria-hidden="true"></div>
-          <p class="scan-status" id="scan-status">Abrindo câmera...</p>
-        </div>
-        <p class="scan-help">Se a leitura não funcionar, feche e digite o código manualmente.</p>
-      </div>
-    </dialog>
-
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-  </body>
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    </body>
 </html>
