@@ -2,6 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "promoter.products.v1";
+  const MIN_QUANTITY = 0;
   const MAX_QUANTITY = 999;
 
   const elements = {
@@ -98,7 +99,7 @@
 
     const barcode = elements.barcode.value.trim();
     const name = elements.productName.value.trim();
-    const quantity = clampQuantity(Number.parseInt(elements.quantity.value, 10) || 1);
+    const quantity = clampQuantity(Number.parseInt(elements.quantity.value, 10));
 
     if (!barcode) {
       elements.barcode.setCustomValidity("Informe o código de barras.");
@@ -134,14 +135,14 @@
   }
 
   function stepFormQuantity(delta) {
-    const current = Number.parseInt(elements.quantity.value, 10) || 1;
+    const current = clampQuantity(Number.parseInt(elements.quantity.value, 10));
     elements.quantity.value = String(clampQuantity(current + delta));
     syncQuantityButtons();
   }
 
   function syncQuantityButtons() {
     const current = Number.parseInt(elements.quantity.value, 10);
-    elements.quantityDecrease.disabled = Number.isFinite(current) && current <= 1;
+    elements.quantityDecrease.disabled = Number.isFinite(current) && current <= MIN_QUANTITY;
     elements.quantityIncrease.disabled = Number.isFinite(current) && current >= MAX_QUANTITY;
   }
 
@@ -235,7 +236,7 @@
     decrease.dataset.action = "decrease";
     decrease.textContent = "−";
     decrease.setAttribute("aria-label", `Diminuir quantidade de ${product.name || product.barcode}`);
-    decrease.disabled = product.quantity <= 1;
+    decrease.disabled = product.quantity <= MIN_QUANTITY;
 
     const output = document.createElement("output");
     output.textContent = String(product.quantity);
@@ -306,7 +307,9 @@
   }
 
   function clampQuantity(value) {
-    return Math.min(MAX_QUANTITY, Math.max(1, Math.round(value) || 1));
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return MIN_QUANTITY;
+    return Math.min(MAX_QUANTITY, Math.max(MIN_QUANTITY, Math.round(numeric)));
   }
 
   function normalize(value) {
