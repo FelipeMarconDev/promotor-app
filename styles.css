@@ -363,7 +363,7 @@ input:focus {
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
 }
 
 .product-copy {
@@ -380,9 +380,9 @@ input:focus {
 
 .product-code {
   margin: 4px 0 0;
-  color: var(--muted);
+  color: var(--ink-soft);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.71rem;
+  font-size: 0.8rem;
   letter-spacing: 0.03em;
   overflow-wrap: anywhere;
 }
@@ -393,7 +393,7 @@ input:focus {
 }
 
 .product-barcode.has-barcode {
-  padding: 8px 10px 5px;
+  padding: 6px 8px 4px;
   background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -443,41 +443,33 @@ input:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 11px;
-  margin-top: 11px;
+  gap: 10px;
+  padding-top: 8px;
+  margin-top: 6px;
   border-top: 1px dashed var(--line);
-}
-
-.qty-label {
-  color: var(--muted);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .mini-stepper {
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 2px;
+  padding: 3px;
   background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: 13px;
 }
 
 .mini-stepper button {
   display: grid;
-  width: 36px;
-  height: 34px;
+  width: 46px;
+  height: 44px;
   padding: 0;
   color: var(--brand-dark);
-  font-size: 1.1rem;
+  font-size: 1.3rem;
   font-weight: 800;
   background: transparent;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   place-items: center;
 }
 
@@ -486,8 +478,8 @@ input:focus {
 }
 
 .mini-stepper output {
-  min-width: 38px;
-  font-size: 0.95rem;
+  min-width: 46px;
+  font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   text-align: center;

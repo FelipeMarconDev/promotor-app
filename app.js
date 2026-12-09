@@ -228,14 +228,10 @@
 
     barcode.append(code);
 
-    top.append(copy, remove, barcode);
+    top.append(copy, barcode);
 
     const bottom = document.createElement("div");
     bottom.className = "product-bottom";
-
-    const quantityLabel = document.createElement("span");
-    quantityLabel.className = "qty-label";
-    quantityLabel.textContent = "Quantidade";
 
     const stepper = document.createElement("div");
     stepper.className = "mini-stepper";
@@ -259,7 +255,7 @@
     increase.disabled = product.quantity >= MAX_QUANTITY;
 
     stepper.append(decrease, output, increase);
-    bottom.append(quantityLabel, stepper);
+    bottom.append(remove, stepper);
     item.append(top, bottom);
 
     return item;
