@@ -20,6 +20,8 @@ Abra `http://localhost:8080` no navegador. Não abra o `index.html` diretamente:
 
 Os produtos ficam salvos apenas no aparelho, em `localStorage` (`promoter.products.v1`). Não há backend nem sincronização entre dispositivos; limpar os dados do site apaga a lista.
 
+O cadastro guarda apenas código e nome. Cada produto entra na lista com 0 unidades, e a quantidade é ajustada pelos botões da própria lista.
+
 ## Código de barras
 
 Itens com um código EAN-13 válido (13 dígitos com dígito verificador correto) mostram o código de barras gerado localmente em SVG, sem bibliotecas externas. Códigos de outros formatos continuam aparecendo apenas como texto.

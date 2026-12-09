@@ -24,7 +24,7 @@
 ## Data
 
 - Products persist only in `localStorage` under `promoter.products.v1`; there is no backend or sync.
-- Shape: `{ barcode, name, quantity, createdAt, updatedAt }`; quantity is clamped to 0–999.
+- Shape: `{ barcode, name, quantity, createdAt, updatedAt }`; quantity is clamped to 0–999. The register form creates products with quantity 0; quantity is adjusted only from the list.
 - Changing the key or shape requires a migration or an explicit reset.
 
 ## PWA gotchas

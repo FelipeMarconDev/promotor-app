@@ -32,9 +32,6 @@
     form: document.querySelector("#product-form"),
     barcode: document.querySelector("#barcode"),
     productName: document.querySelector("#product-name"),
-    quantity: document.querySelector("#quantity"),
-    quantityDecrease: document.querySelector("#quantity-decrease"),
-    quantityIncrease: document.querySelector("#quantity-increase"),
     list: document.querySelector("#product-list"),
     listSearch: document.querySelector("#list-search"),
     searchField: document.querySelector(".search-field"),
@@ -66,7 +63,6 @@
 
   function init() {
     bindEvents();
-    syncQuantityButtons();
     render();
     registerServiceWorker();
   }
@@ -78,9 +74,6 @@
     });
     elements.list.addEventListener("click", handleListClick);
     elements.listSearch.addEventListener("input", renderList);
-    elements.quantityDecrease.addEventListener("click", () => stepFormQuantity(-1));
-    elements.quantityIncrease.addEventListener("click", () => stepFormQuantity(1));
-    elements.quantity.addEventListener("input", syncQuantityButtons);
     elements.clearSearch.addEventListener("click", clearSearch);
     elements.clearList.addEventListener("click", clearList);
     elements.installButton.addEventListener("click", handleInstallClick);
@@ -119,7 +112,6 @@
 
     const barcode = elements.barcode.value.trim();
     const name = elements.productName.value.trim();
-    const quantity = clampQuantity(Number.parseInt(elements.quantity.value, 10));
 
     if (!barcode) {
       elements.barcode.setCustomValidity("Informe o código de barras.");
@@ -131,16 +123,15 @@
     const existing = products.find((product) => product.barcode === barcode);
 
     if (existing) {
-      existing.quantity = clampQuantity(existing.quantity + quantity);
       if (name) existing.name = name;
       existing.updatedAt = Date.now();
       saveProducts();
-      showToast(`Quantidade de "${existing.name || barcode}" atualizada.`);
+      showToast(`"${existing.name || barcode}" já está na lista.`);
     } else {
       products.unshift({
         barcode,
         name,
-        quantity,
+        quantity: MIN_QUANTITY,
         createdAt: Date.now(),
         updatedAt: Date.now(),
       });
@@ -150,20 +141,7 @@
 
     render();
     elements.form.reset();
-    syncQuantityButtons();
     elements.barcode.focus({ preventScroll: true });
-  }
-
-  function stepFormQuantity(delta) {
-    const current = clampQuantity(Number.parseInt(elements.quantity.value, 10));
-    elements.quantity.value = String(clampQuantity(current + delta));
-    syncQuantityButtons();
-  }
-
-  function syncQuantityButtons() {
-    const current = Number.parseInt(elements.quantity.value, 10);
-    elements.quantityDecrease.disabled = Number.isFinite(current) && current <= MIN_QUANTITY;
-    elements.quantityIncrease.disabled = Number.isFinite(current) && current >= MAX_QUANTITY;
   }
 
   function render() {
