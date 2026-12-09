@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "APP Promotor",
-  "short_name": "Promotor",
+  "short_name": "Promotor APP",
   "description": "Cadastre códigos de barras e organize os produtos a trazer do depósito.",
   "lang": "pt-BR",
   "dir": "ltr",
@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6f7f5",
-  "theme_color": "#0f766e",
+  "background_color": "#0b1310",
+  "theme_color": "#0b1310",
   "categories": ["business", "productivity", "utilities"],
   "prefer_related_applications": false,
   "icons": [
