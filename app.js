@@ -5,6 +5,26 @@
   const MIN_QUANTITY = 0;
   const MAX_QUANTITY = 999;
 
+  const EAN13_LEFT_ODD = [
+    "0001101", "0011001", "0010011", "0111101", "0100011",
+    "0110001", "0101111", "0111011", "0110111", "0001011",
+  ];
+  const EAN13_LEFT_EVEN = [
+    "0100111", "0110011", "0011011", "0100001", "0011101",
+    "0111001", "0000101", "0010001", "0001001", "0010111",
+  ];
+  const EAN13_RIGHT = [
+    "1110010", "1100110", "1101100", "1000010", "1011100",
+    "1001110", "1010000", "1000100", "1001000", "1110100",
+  ];
+  const EAN13_PARITY = [
+    "LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG",
+    "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL",
+  ];
+  const EAN13_QUIET_LEFT = 11;
+  const EAN13_QUIET_RIGHT = 7;
+  const EAN13_BAR_HEIGHT = 52;
+
   const elements = {
     views: document.querySelectorAll("[data-view]"),
     viewTargets: document.querySelectorAll("[data-view-target]"),
@@ -209,7 +229,7 @@
     code.className = "product-code";
     code.textContent = product.barcode;
 
-    copy.append(title, code);
+    copy.append(title);
 
     const remove = document.createElement("button");
     remove.type = "button";
@@ -219,7 +239,18 @@
     remove.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 
-    top.append(copy, remove);
+    const barcode = document.createElement("div");
+    barcode.className = "product-barcode";
+
+    const ean13Digits = getEan13Digits(product.barcode);
+    if (ean13Digits) {
+      barcode.classList.add("has-barcode");
+      barcode.append(createEan13Barcode(ean13Digits));
+    }
+
+    barcode.append(code);
+
+    top.append(copy, remove, barcode);
 
     const bottom = document.createElement("div");
     bottom.className = "product-bottom";
@@ -254,6 +285,68 @@
     item.append(top, bottom);
 
     return item;
+  }
+
+  function getEan13Digits(value) {
+    if (!/^\d{13}$/.test(value)) return null;
+
+    const digits = value.split("").map((digit) => Number(digit));
+    const sum = digits
+      .slice(0, 12)
+      .reduce((total, digit, index) => total + digit * (index % 2 === 0 ? 1 : 3), 0);
+    const checkDigit = (10 - (sum % 10)) % 10;
+
+    return checkDigit === digits[12] ? digits : null;
+  }
+
+  function createEan13Barcode(digits) {
+    const parity = EAN13_PARITY[digits[0]];
+    let modules = "101";
+
+    for (let index = 1; index <= 6; index += 1) {
+      const table = parity[index - 1] === "L" ? EAN13_LEFT_ODD : EAN13_LEFT_EVEN;
+      modules += table[digits[index]];
+    }
+
+    modules += "01010";
+
+    for (let index = 7; index <= 12; index += 1) {
+      modules += EAN13_RIGHT[digits[index]];
+    }
+
+    modules += "101";
+
+    let pathData = "";
+    let position = 0;
+
+    while (position < modules.length) {
+      if (modules[position] === "0") {
+        position += 1;
+        continue;
+      }
+
+      let end = position;
+      while (end < modules.length && modules[end] === "1") end += 1;
+
+      pathData += `M${EAN13_QUIET_LEFT + position} 0h${end - position}v${EAN13_BAR_HEIGHT}h${position - end}z`;
+      position = end;
+    }
+
+    const namespace = "http://www.w3.org/2000/svg";
+    const viewWidth = EAN13_QUIET_LEFT + modules.length + EAN13_QUIET_RIGHT;
+    const svg = document.createElementNS(namespace, "svg");
+    svg.setAttribute("viewBox", `0 0 ${viewWidth} ${EAN13_BAR_HEIGHT}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("shape-rendering", "crispEdges");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+
+    const bars = document.createElementNS(namespace, "path");
+    bars.setAttribute("d", pathData);
+    bars.setAttribute("fill", "#111827");
+    svg.append(bars);
+
+    return svg;
   }
 
   function handleListClick(event) {

@@ -20,11 +20,15 @@ Abra `http://localhost:8080` no navegador. Não abra o `index.html` diretamente:
 
 Os produtos ficam salvos apenas no aparelho, em `localStorage` (`promoter.products.v1`). Não há backend nem sincronização entre dispositivos; limpar os dados do site apaga a lista.
 
+## Código de barras
+
+Itens com um código EAN-13 válido (13 dígitos com dígito verificador correto) mostram o código de barras gerado localmente em SVG, sem bibliotecas externas. Códigos de outros formatos continuam aparecendo apenas como texto.
+
 ## Estrutura
 
 - `index.html` — interface de cadastro, lista de retirada e leitor de código.
 - `styles.css` — estilos mobile-first.
-- `app.js` — estado local, persistência, leitura de código e instalação.
+- `app.js` — estado local, persistência, leitura de código, renderização de código de barras EAN-13 e instalação.
 - `sw.js` — cache offline.
 - `manifest.webmanifest` + `icons/` — configuração e ícones do PWA.
 
