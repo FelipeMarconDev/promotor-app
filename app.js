@@ -369,7 +369,7 @@
 
         const bars = document.createElementNS(namespace, "path");
         bars.setAttribute("d", pathData);
-        bars.setAttribute("fill", "#111827");
+        bars.setAttribute("fill", "currentColor");
         svg.append(bars);
 
         return svg;

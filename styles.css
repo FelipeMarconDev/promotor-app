@@ -398,8 +398,9 @@ input:focus {
 
 .product-barcode.has-barcode {
     padding: 6px 8px 4px;
-    background: #ffffff;
-    border: 1px solid #d7dee8;
+    color: var(--ink);
+    background: var(--field);
+    border: 1px solid var(--line);
     border-radius: 10px;
 }
 
@@ -410,7 +411,7 @@ input:focus {
 }
 
 .product-barcode.has-barcode .product-code {
-    color: #111827;
+    color: var(--ink-soft);
     text-align: center;
 }
 
