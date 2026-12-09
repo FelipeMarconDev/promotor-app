@@ -215,6 +215,7 @@
     function createProductItem(product) {
         const item = document.createElement("li");
         item.className = "product-card";
+        if (product.quantity > 0) item.classList.add("has-quantity");
         item.dataset.barcode = product.barcode;
 
         const top = document.createElement("div");

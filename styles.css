@@ -353,6 +353,10 @@ input:focus {
     box-shadow: var(--shadow);
 }
 
+.product-card.has-quantity {
+    border-color: var(--brand);
+}
+
 .product-top {
     display: flex;
     flex-wrap: wrap;
