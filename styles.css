@@ -399,6 +399,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .product-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
