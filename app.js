@@ -215,7 +215,7 @@
 
     const code = document.createElement("p");
     code.className = "product-code";
-    code.textContent = product.barcode;
+    renderBarcodeText(code, product.barcode);
 
     copy.append(title);
 
@@ -292,6 +292,22 @@
     const checkDigit = (10 - (sum % 10)) % 10;
 
     return checkDigit === digits[12] ? digits : null;
+  }
+
+  function renderBarcodeText(element, barcode) {
+    const groups = barcode.match(/^(\d{3})(\d{4})(\d{2})(\d{2})(\d{2})$/);
+    if (!groups) {
+      element.textContent = barcode;
+      return;
+    }
+
+    element.replaceChildren();
+    for (let index = 1; index < groups.length; index += 1) {
+      const group = document.createElement("span");
+      group.className = "product-code-group";
+      group.textContent = groups[index];
+      element.append(group);
+    }
   }
 
   function createEan13Barcode(digits) {

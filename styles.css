@@ -377,9 +377,13 @@ input:focus {
   margin: 4px 0 0;
   color: var(--ink-soft);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.8rem;
-  letter-spacing: 0.03em;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
   overflow-wrap: anywhere;
+}
+
+.product-code-group + .product-code-group {
+  margin-left: 0.3em;
 }
 
 .product-barcode {
