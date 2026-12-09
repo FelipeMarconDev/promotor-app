@@ -334,13 +334,6 @@ input:focus {
   padding-left: 42px;
 }
 
-.list-summary {
-  margin: 0 4px 12px;
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
 .product-list {
   display: flex;
   flex-direction: column;

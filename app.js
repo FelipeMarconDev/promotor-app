@@ -37,7 +37,6 @@
     listSearch: document.querySelector("#list-search"),
     searchField: document.querySelector(".search-field"),
     listCount: document.querySelector("#list-count"),
-    listSummary: document.querySelector("#list-summary"),
     navBadge: document.querySelector("#nav-badge"),
     emptyState: document.querySelector("#empty-state"),
     searchEmpty: document.querySelector("#search-empty"),
@@ -185,23 +184,11 @@
     }
     const totalUnits = products.reduce((sum, product) => sum + product.quantity, 0);
 
-    elements.listCount.textContent = formatCount(products.length, "item", "itens");
+    elements.listCount.textContent = formatCount(totalUnits, "item", "itens");
     elements.list.replaceChildren();
     visibleProducts.forEach((product) => {
       elements.list.append(createProductItem(product));
     });
-
-    if (!hasProducts) {
-      elements.listSummary.textContent = "Os dados ficam salvos neste aparelho.";
-    } else if (visibleProducts.length === 0) {
-      elements.listSummary.textContent = `${formatCount(products.length, "item", "itens")} · ${formatCount(totalUnits, "unidade", "unidades")} a trazer`;
-    } else {
-      const resultText =
-        query && visibleProducts.length !== products.length
-          ? ` · ${formatCount(visibleProducts.length, "resultado", "resultados")}`
-          : "";
-      elements.listSummary.textContent = `${formatCount(products.length, "item", "itens")} · ${formatCount(totalUnits, "unidade", "unidades")} a trazer${resultText}`;
-    }
 
     elements.emptyState.hidden = hasProducts;
     elements.searchEmpty.hidden = !hasProducts || visibleProducts.length > 0;
