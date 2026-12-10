@@ -505,6 +505,27 @@ input:focus {
     text-align: center;
 }
 
+.mini-stepper .quantity-input {
+    width: 52px;
+    height: 44px;
+    min-height: 0;
+    padding: 0 2px;
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    text-align: center;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    outline: none;
+}
+
+.mini-stepper .quantity-input:focus {
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--brand);
+}
+
 .empty-state {
     padding: 42px 24px;
     text-align: center;

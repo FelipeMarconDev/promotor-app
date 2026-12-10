@@ -285,7 +285,18 @@
 
         const output = document.createElement("output");
         output.textContent = String(product.quantity);
-        output.setAttribute("aria-label", `Quantidade de ${product.name || product.barcode}`);
+        output.tabIndex = 0;
+        output.setAttribute("role", "button");
+        output.setAttribute(
+            "aria-label",
+            `Quantidade de ${product.name || product.barcode}: ${product.quantity}. Toque para editar.`,
+        );
+        output.addEventListener("click", () => editQuantity(output));
+        output.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            editQuantity(output);
+        });
 
         const increase = document.createElement("button");
         increase.type = "button";
@@ -380,6 +391,60 @@
         svg.append(bars);
 
         return svg;
+    }
+
+    function editQuantity(output) {
+        const card = output.closest(".product-card");
+        if (!card) return;
+
+        const product = products.find((entry) => entry.barcode === card.dataset.barcode);
+        if (!product) return;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "quantity-input";
+        input.inputMode = "numeric";
+        input.pattern = "[0-9]*";
+        input.maxLength = 3;
+        input.value = String(product.quantity);
+        input.setAttribute("aria-label", `Quantidade de ${product.name || product.barcode}`);
+        output.replaceWith(input);
+        input.focus();
+        input.select();
+
+        let settled = false;
+        const finish = (commit) => {
+            if (settled) return;
+            settled = true;
+
+            if (commit) {
+                const value = Number.parseInt(input.value, 10);
+                const quantity = Number.isNaN(value) ? product.quantity : clampQuantity(value);
+
+                if (quantity !== product.quantity) {
+                    product.quantity = quantity;
+                    product.updatedAt = Date.now();
+                    saveProducts();
+                    scheduleReorder();
+                }
+            }
+
+            render();
+        };
+
+        input.addEventListener("input", () => {
+            input.value = input.value.replace(/\D/g, "").slice(0, 3);
+        });
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                finish(true);
+            } else if (event.key === "Escape") {
+                event.preventDefault();
+                finish(false);
+            }
+        });
+        input.addEventListener("blur", () => finish(true));
     }
 
     function handleListClick(event) {
