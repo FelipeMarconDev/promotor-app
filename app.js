@@ -77,7 +77,14 @@
     function bindEvents() {
         elements.form.addEventListener("submit", handleFormSubmit);
         elements.viewTargets.forEach((button) => {
-            button.addEventListener("click", () => setView(button.dataset.viewTarget));
+            button.addEventListener("click", () => {
+                const view = button.dataset.viewTarget;
+                if (view === "list" && currentView === "list") {
+                    window.scrollTo({ top: 0 });
+                    return;
+                }
+                setView(view);
+            });
         });
         elements.list.addEventListener("click", handleListClick);
         elements.listSearch.addEventListener("input", renderList);
