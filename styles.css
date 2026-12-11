@@ -1,4 +1,46 @@
 :root {
+    color-scheme: light;
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --field: #f8fafc;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --muted-2: #94a3b8;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --brand: #2563eb;
+    --brand-dark: #1d4ed8;
+    --brand-soft: #dbeafe;
+    --danger: #b42318;
+    --danger-soft: #fee4e2;
+    --accent: #f5b13d;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --page-bg: #e9edf4;
+    --header-bg: rgba(255, 255, 255, 0.94);
+    --nav-bg: rgba(255, 255, 255, 0.94);
+    --brand-mark-ink: #eff6ff;
+    --brand-mark-start: #3b82f6;
+    --brand-mark-end: #1d4ed8;
+    --brand-mark-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    --focus-ring: rgba(37, 99, 235, 0.35);
+    --field-focus-ring: rgba(37, 99, 235, 0.14);
+    --primary-start: #2563eb;
+    --primary-end: #1d4ed8;
+    --primary-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    --barcode-bg: #ffffff;
+    --barcode-border: var(--line);
+    --barcode-ink: #111827;
+    --barcode-code: #1f2937;
+    --empty-bg: rgba(255, 255, 255, 0.55);
+    --toast-bg: #1e293b;
+    --toast-ink: #f8fafc;
+    --edit: #2563eb;
+    --edit-active: rgba(37, 99, 235, 0.12);
+    --radius: 20px;
+}
+
+:root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #0b1119;
     --surface: #131b26;
@@ -16,7 +58,27 @@
     --danger-soft: #3a1717;
     --accent: #f5b13d;
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    --radius: 20px;
+    --page-bg: #070b12;
+    --header-bg: rgba(11, 17, 25, 0.92);
+    --nav-bg: rgba(11, 17, 25, 0.95);
+    --brand-mark-ink: #eff6ff;
+    --brand-mark-start: #3b82f6;
+    --brand-mark-end: #1d4ed8;
+    --brand-mark-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    --focus-ring: rgba(96, 165, 250, 0.5);
+    --field-focus-ring: rgba(96, 165, 250, 0.22);
+    --primary-start: #2563eb;
+    --primary-end: #1d4ed8;
+    --primary-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    --barcode-bg: var(--field);
+    --barcode-border: var(--line);
+    --barcode-ink: var(--ink);
+    --barcode-code: var(--ink-soft);
+    --empty-bg: rgba(255, 255, 255, 0.03);
+    --toast-bg: #10203a;
+    --toast-ink: #eff6ff;
+    --edit: #38bdf8;
+    --edit-active: rgba(56, 189, 248, 0.14);
 }
 
 *,
@@ -26,14 +88,14 @@
 }
 
 html {
-    background: #070b12;
+    background: var(--page-bg);
     -webkit-text-size-adjust: 100%;
 }
 
 body {
     margin: 0;
     min-height: 100dvh;
-    background: #070b12;
+    background: var(--page-bg);
     color: var(--ink);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -55,7 +117,7 @@ button {
 
 button:focus-visible,
 input:focus-visible {
-    outline: 3px solid rgba(96, 165, 250, 0.5);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
 }
 
@@ -78,7 +140,7 @@ input:focus-visible {
     justify-content: space-between;
     gap: 12px;
     padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
-    background: rgba(11, 17, 25, 0.92);
+    background: var(--header-bg);
     border-bottom: 1px solid var(--line);
     backdrop-filter: blur(12px);
 }
@@ -95,10 +157,10 @@ input:focus-visible {
     flex: 0 0 auto;
     width: 42px;
     height: 42px;
-    color: #eff6ff;
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: var(--brand-mark-ink);
+    background: linear-gradient(135deg, var(--brand-mark-start), var(--brand-mark-end));
     border-radius: 13px;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--brand-mark-shadow);
     place-items: center;
 }
 
@@ -145,6 +207,48 @@ input:focus-visible {
 .install-button svg {
     width: 15px;
     height: 15px;
+}
+
+.header-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.theme-toggle {
+    display: grid;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: var(--ink-soft);
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    place-items: center;
+}
+
+.theme-toggle:active {
+    color: var(--brand-dark);
+    background: var(--brand-soft);
+}
+
+.theme-toggle svg {
+    width: 19px;
+    height: 19px;
+}
+
+.theme-toggle .icon-sun {
+    display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+    display: block;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+    display: none;
 }
 
 .app-main {
@@ -243,7 +347,7 @@ input::placeholder {
 input:focus {
     background: var(--surface);
     border-color: var(--brand);
-    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.22);
+    box-shadow: 0 0 0 3px var(--field-focus-ring);
 }
 
 .input-row {
@@ -279,8 +383,8 @@ input:focus {
 
 .button-primary {
     color: #ffffff;
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+    box-shadow: var(--primary-shadow);
 }
 
 .button-primary:active {
@@ -398,9 +502,9 @@ input:focus {
 
 .product-barcode.has-barcode {
     padding: 6px 8px 4px;
-    color: var(--ink);
-    background: var(--field);
-    border: 1px solid var(--line);
+    color: var(--barcode-ink);
+    background: var(--barcode-bg);
+    border: 1px solid var(--barcode-border);
     border-radius: 10px;
 }
 
@@ -411,7 +515,7 @@ input:focus {
 }
 
 .product-barcode.has-barcode .product-code {
-    color: var(--ink-soft);
+    color: var(--barcode-code);
     text-align: center;
 }
 
@@ -452,11 +556,11 @@ input:focus {
 }
 
 .edit-button {
-    color: #38bdf8;
+    color: var(--edit);
 }
 
 .edit-button:active {
-    background: rgba(56, 189, 248, 0.14);
+    background: var(--edit-active);
 }
 
 .product-bottom {
@@ -529,7 +633,7 @@ input:focus {
 .empty-state {
     padding: 42px 24px;
     text-align: center;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--empty-bg);
     border: 1px dashed var(--line-strong);
     border-radius: var(--radius);
 }
@@ -625,7 +729,7 @@ input:focus {
     grid-template-columns: 1fr 1fr;
     gap: 6px;
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-    background: rgba(11, 17, 25, 0.95);
+    background: var(--nav-bg);
     border-top: 1px solid var(--line);
     backdrop-filter: blur(12px);
 }
@@ -807,11 +911,11 @@ body:has(.scan-dialog[open]) {
     width: max-content;
     max-width: calc(100% - 32px);
     padding: 11px 16px;
-    color: #eff6ff;
+    color: var(--toast-ink);
     font-size: 0.82rem;
     font-weight: 600;
     text-align: center;
-    background: #10203a;
+    background: var(--toast-bg);
     border-radius: 12px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
     opacity: 0;

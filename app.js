@@ -2,6 +2,7 @@
     "use strict";
 
     const STORAGE_KEY = "promoter.products.v1";
+    const THEME_KEY = "promoter.theme.v1";
     const MIN_QUANTITY = 0;
     const MAX_QUANTITY = 999;
     const REORDER_DELAY = 1500;
@@ -46,6 +47,8 @@
         exportButton: document.querySelector("#export-button"),
         importInput: document.querySelector("#import-input"),
         installButton: document.querySelector("#install-button"),
+        themeToggle: document.querySelector("#theme-toggle"),
+        themeColor: document.querySelector('meta[name="theme-color"]'),
         scanButton: document.querySelector("#scan-button"),
         scanDialog: document.querySelector("#scan-dialog"),
         scanVideo: document.querySelector("#scan-video"),
@@ -69,13 +72,48 @@
     init();
 
     function init() {
+        applyTheme(loadTheme());
         bindEvents();
         render();
         registerServiceWorker();
     }
 
+    function loadTheme() {
+        try {
+            return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+        } catch (error) {
+            return "dark";
+        }
+    }
+
+    function applyTheme(theme) {
+        const resolved = theme === "light" ? "light" : "dark";
+        const isLight = resolved === "light";
+
+        document.documentElement.dataset.theme = resolved;
+
+        if (elements.themeToggle) {
+            elements.themeToggle.setAttribute("aria-label", isLight ? "Ativar tema escuro" : "Ativar tema claro");
+        }
+
+        if (elements.themeColor) {
+            elements.themeColor.content = isLight ? "#f6f8fb" : "#0b1119";
+        }
+
+        try {
+            localStorage.setItem(THEME_KEY, resolved);
+        } catch (error) {
+            // Theme still applies for this session when storage is unavailable.
+        }
+    }
+
+    function toggleTheme() {
+        applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+    }
+
     function bindEvents() {
         elements.form.addEventListener("submit", handleFormSubmit);
+        elements.themeToggle.addEventListener("click", toggleTheme);
         elements.viewTargets.forEach((button) => {
             button.addEventListener("click", () => {
                 const view = button.dataset.viewTarget;

@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#0b1119" />
+        <script>
+            try {
+                document.documentElement.dataset.theme =
+                    localStorage.getItem("promoter.theme.v1") === "light" ? "light" : "dark";
+            } catch (error) {
+                document.documentElement.dataset.theme = "dark";
+            }
+        </script>
         <meta
             name="description"
             content="Cadastre códigos de barras e organize os produtos a trazer do depósito."
@@ -29,12 +37,23 @@
                         <p>Depósito &amp; códigos de barras</p>
                     </div>
                 </div>
-                <button class="install-button" id="install-button" type="button" hidden>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
-                    </svg>
-                    <span>Instalar</span>
-                </button>
+                <div class="header-actions">
+                    <button class="install-button" id="install-button" type="button" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                        </svg>
+                        <span>Instalar</span>
+                    </button>
+                    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ativar tema claro">
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41" />
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                        </svg>
+                    </button>
+                </div>
             </header>
 
             <main class="app-main">
