@@ -1,8 +1,8 @@
 :root {
     color-scheme: light;
-    --bg: #f6f8fb;
-    --surface: #ffffff;
-    --field: #f8fafc;
+    --bg: #eef2f8;
+    --surface: #f6f8fc;
+    --field: #e9eef6;
     --ink: #0f172a;
     --ink-soft: #334155;
     --muted: #64748b;
@@ -16,9 +16,9 @@
     --danger-soft: #fee4e2;
     --accent: #f5b13d;
     --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-    --page-bg: #e9edf4;
+    --page-bg: #e3e8f0;
     --header-bg: rgba(255, 255, 255, 0.94);
-    --nav-bg: rgba(255, 255, 255, 0.94);
+    --nav-bg: rgba(246, 248, 252, 0.95);
     --brand-mark-ink: #eff6ff;
     --brand-mark-start: #3b82f6;
     --brand-mark-end: #1d4ed8;
@@ -32,7 +32,7 @@
     --barcode-border: var(--line);
     --barcode-ink: #111827;
     --barcode-code: #1f2937;
-    --empty-bg: rgba(255, 255, 255, 0.55);
+    --empty-bg: rgba(246, 248, 252, 0.55);
     --toast-bg: #1e293b;
     --toast-ink: #f8fafc;
     --edit: #2563eb;
