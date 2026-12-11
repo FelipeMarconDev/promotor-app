@@ -407,6 +407,11 @@ input:focus {
     background: var(--brand-soft);
 }
 
+.button-danger {
+    color: var(--danger);
+    background: var(--pill-expired-bg);
+}
+
 .scan-button {
     min-height: 50px;
     padding: 0 13px;

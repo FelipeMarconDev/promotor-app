@@ -144,7 +144,7 @@
         elements.scanDialog.addEventListener("close", stopScan);
         elements.expiryForm.addEventListener("submit", handleExpirySubmit);
         elements.closeExpiry.addEventListener("click", closeExpiryPicker);
-        elements.cancelExpiry.addEventListener("click", closeExpiryPicker);
+        elements.cancelExpiry.addEventListener("click", handleExpirySecondary);
         elements.expiryDialog.addEventListener("close", () => {
             pendingExpiryBarcode = null;
         });
@@ -566,12 +566,39 @@
         pendingExpiryBarcode = barcode;
         elements.expiryProduct.textContent = product.name || product.barcode;
         elements.expiryDate.value = product.expiresAt || toIsoDate(new Date());
+
+        const hasExpiry = Boolean(product.expiresAt);
+        elements.cancelExpiry.textContent = hasExpiry ? "Remover" : "Cancelar";
+        elements.cancelExpiry.classList.toggle("button-danger", hasExpiry);
+
         elements.expiryDialog.showModal();
         elements.expiryDate.focus();
     }
 
     function closeExpiryPicker() {
         elements.expiryDialog.close();
+    }
+
+    function handleExpirySecondary() {
+        const barcode = pendingExpiryBarcode;
+        if (!barcode) {
+            elements.expiryDialog.close();
+            return;
+        }
+
+        const product = products.find((entry) => entry.barcode === barcode);
+        if (!product || !product.expiresAt) {
+            elements.expiryDialog.close();
+            return;
+        }
+
+        delete product.expiresAt;
+        product.updatedAt = Date.now();
+        saveProducts();
+        scheduleReorder();
+        elements.expiryDialog.close();
+        render();
+        showToast("Validade removida.");
     }
 
     function handleExpirySubmit(event) {
