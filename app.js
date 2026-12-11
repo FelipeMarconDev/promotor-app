@@ -54,6 +54,12 @@
         scanVideo: document.querySelector("#scan-video"),
         scanStatus: document.querySelector("#scan-status"),
         closeScan: document.querySelector("#close-scan"),
+        expiryDialog: document.querySelector("#expiry-dialog"),
+        expiryForm: document.querySelector("#expiry-form"),
+        expiryDate: document.querySelector("#expiry-date"),
+        expiryProduct: document.querySelector("#expiry-product"),
+        closeExpiry: document.querySelector("#close-expiry"),
+        cancelExpiry: document.querySelector("#cancel-expiry"),
         toast: document.querySelector("#toast"),
     };
 
@@ -64,6 +70,7 @@
     let pendingOrder = null;
     let currentView = "list";
     let deferredInstallPrompt = null;
+    let pendingExpiryBarcode = null;
     let scanStream = null;
     let scanTimer = null;
     let scanDetector = null;
@@ -135,6 +142,12 @@
         elements.scanButton.addEventListener("click", startScan);
         elements.closeScan.addEventListener("click", stopScan);
         elements.scanDialog.addEventListener("close", stopScan);
+        elements.expiryForm.addEventListener("submit", handleExpirySubmit);
+        elements.closeExpiry.addEventListener("click", closeExpiryPicker);
+        elements.cancelExpiry.addEventListener("click", closeExpiryPicker);
+        elements.expiryDialog.addEventListener("close", () => {
+            pendingExpiryBarcode = null;
+        });
         window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
         window.addEventListener("appinstalled", handleAppInstalled);
         document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -202,6 +215,7 @@
                 quantity: MIN_QUANTITY,
                 createdAt: Date.now(),
                 updatedAt: Date.now(),
+                expiresAt: "",
             });
             saveProducts();
             showToast(`"${name || barcode}" adicionado à lista.`);
@@ -295,6 +309,19 @@
         edit.innerHTML =
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 
+        const expiry = document.createElement("button");
+        expiry.type = "button";
+        expiry.className = "icon-button expiry-button";
+        expiry.dataset.action = "expiry";
+        expiry.setAttribute(
+            "aria-label",
+            product.expiresAt
+                ? `Editar validade de ${product.name || product.barcode}`
+                : `Definir validade de ${product.name || product.barcode}`,
+        );
+        expiry.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12 9 6.8"/><path d="m12 12-.16-3.6"/></svg>';
+
         const barcode = document.createElement("div");
         barcode.className = "product-barcode";
 
@@ -346,9 +373,14 @@
         stepper.append(decrease, output, increase);
         const actions = document.createElement("div");
         actions.className = "product-actions";
-        actions.append(remove, edit);
+        actions.append(remove, edit, expiry);
+
+        const middle = document.createElement("div");
+        middle.className = "product-middle";
+        if (product.expiresAt) middle.append(createExpiryPill(product));
+
         bottom.append(actions, stepper);
-        item.append(top, bottom);
+        item.append(top, middle, bottom);
 
         return item;
     }
@@ -521,7 +553,89 @@
             case "edit":
                 editProductName(product);
                 break;
+            case "expiry":
+                openExpiryPicker(product.barcode);
+                break;
         }
+    }
+
+    function openExpiryPicker(barcode) {
+        const product = products.find((entry) => entry.barcode === barcode);
+        if (!product) return;
+
+        pendingExpiryBarcode = barcode;
+        elements.expiryProduct.textContent = product.name || product.barcode;
+        elements.expiryDate.value = product.expiresAt || toIsoDate(new Date());
+        elements.expiryDialog.showModal();
+        elements.expiryDate.focus();
+    }
+
+    function closeExpiryPicker() {
+        elements.expiryDialog.close();
+    }
+
+    function handleExpirySubmit(event) {
+        event.preventDefault();
+
+        const barcode = pendingExpiryBarcode;
+        const value = elements.expiryDate.value;
+        if (!barcode || !isIsoDate(value)) return;
+
+        const product = products.find((entry) => entry.barcode === barcode);
+        if (!product) return;
+
+        product.expiresAt = value;
+        product.updatedAt = Date.now();
+        saveProducts();
+        scheduleReorder();
+        elements.expiryDialog.close();
+        render();
+        showToast("Validade atualizada.");
+    }
+
+    function createExpiryPill(product) {
+        const pill = document.createElement("span");
+        const status = getExpiryStatus(product.expiresAt);
+        pill.className = `pill expiry-pill is-${status}`;
+        pill.textContent = formatExpiryDate(product.expiresAt);
+        pill.setAttribute("aria-label", `Validade: ${formatExpiryDate(product.expiresAt)}`);
+        return pill;
+    }
+
+    function getExpiryStatus(value) {
+        const days = Math.round((parseIsoDate(value) - startOfToday()) / 86400000);
+        if (days < 0) return "expired";
+        if (days <= 5) return "danger";
+        if (days <= 15) return "warning";
+        return "info";
+    }
+
+    function startOfToday() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return today;
+    }
+
+    function parseIsoDate(value) {
+        const [year, month, day] = value.split("-").map(Number);
+        return new Date(year, month - 1, day);
+    }
+
+    function toIsoDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+
+    function isIsoDate(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        return toIsoDate(parseIsoDate(value)) === value;
+    }
+
+    function formatExpiryDate(value) {
+        const [year, month, day] = value.split("-");
+        return `${day}/${month}/${year}`;
     }
 
     function editProductName(product) {
@@ -620,6 +734,7 @@
                 quantity: MIN_QUANTITY,
                 createdAt: now,
                 updatedAt: now,
+                expiresAt: "",
             });
         });
 
@@ -758,6 +873,7 @@
                     quantity: clampQuantity(Number(item.quantity)),
                     createdAt: Number(item.createdAt) || Date.now(),
                     updatedAt: Number(item.updatedAt) || Number(item.createdAt) || Date.now(),
+                    expiresAt: isIsoDate(item.expiresAt) ? item.expiresAt : "",
                 }));
         } catch (error) {
             console.warn("Não foi possível carregar os produtos salvos.", error);

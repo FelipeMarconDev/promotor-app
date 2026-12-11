@@ -214,6 +214,29 @@
             </div>
         </dialog>
 
+        <dialog class="expiry-dialog" id="expiry-dialog" aria-labelledby="expiry-title">
+            <form class="expiry-shell" id="expiry-form">
+                <div class="expiry-topbar">
+                    <div>
+                        <p class="eyebrow">Validade</p>
+                        <h2 id="expiry-title">Selecionar data</h2>
+                    </div>
+                    <button class="icon-button" id="close-expiry" type="button" aria-label="Fechar seletor de data">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="m6 6 12 12M18 6 6 18" />
+                        </svg>
+                    </button>
+                </div>
+                <p class="expiry-product" id="expiry-product"></p>
+                <label class="field-label" for="expiry-date">Data de validade</label>
+                <input class="expiry-date" id="expiry-date" name="expiry-date" type="date" required />
+                <div class="expiry-actions">
+                    <button class="button button-secondary" id="cancel-expiry" type="button">Cancelar</button>
+                    <button class="button button-primary" type="submit">Confirmar</button>
+                </div>
+            </form>
+        </dialog>
+
         <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     </body>
 </html>

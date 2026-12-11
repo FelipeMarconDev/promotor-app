@@ -37,6 +37,13 @@
     --toast-ink: #f8fafc;
     --edit: #2563eb;
     --edit-active: rgba(37, 99, 235, 0.12);
+    --expiry: #ca8a04;
+    --expiry-active: rgba(202, 138, 4, 0.12);
+    --pill-danger: #dc2626;
+    --pill-expired: #991b1b;
+    --pill-expired-bg: #fee2e2;
+    --pill-warning: #ca8a04;
+    --pill-info: #2563eb;
     --radius: 20px;
 }
 
@@ -79,6 +86,13 @@
     --toast-ink: #eff6ff;
     --edit: #38bdf8;
     --edit-active: rgba(56, 189, 248, 0.14);
+    --expiry: #fbbf24;
+    --expiry-active: rgba(251, 191, 36, 0.14);
+    --pill-danger: #f87171;
+    --pill-expired: #ef4444;
+    --pill-expired-bg: rgba(239, 68, 68, 0.16);
+    --pill-warning: #fbbf24;
+    --pill-info: #60a5fa;
 }
 
 *,
@@ -560,14 +574,62 @@ input:focus {
     background: var(--edit-active);
 }
 
+.expiry-button {
+    color: var(--expiry);
+}
+
+.expiry-button:active {
+    background: var(--expiry-active);
+}
+
+.product-middle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.product-middle:empty {
+    display: none;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 2px 10px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    background-color: transparent;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+}
+
+.expiry-pill.is-danger {
+    color: var(--pill-danger);
+}
+
+.expiry-pill.is-expired {
+    color: var(--pill-expired);
+    background-color: var(--pill-expired-bg);
+}
+
+.expiry-pill.is-warning {
+    color: var(--pill-warning);
+}
+
+.expiry-pill.is-info {
+    color: var(--pill-info);
+}
+
 .product-bottom {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-top: 8px;
-    margin-top: 6px;
-    border-top: 1px dashed var(--line);
+    padding-top: 2px;
+    margin-top: 8px;
 }
 
 .mini-stepper {
@@ -775,8 +837,79 @@ input:focus {
     place-items: center;
 }
 
-body:has(.scan-dialog[open]) {
+body:has(.scan-dialog[open]),
+body:has(.expiry-dialog[open]) {
     overflow: hidden;
+}
+
+.expiry-dialog {
+    width: min(360px, calc(100% - 32px));
+    padding: 0;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+}
+
+.expiry-dialog::backdrop {
+    background: rgba(7, 11, 18, 0.62);
+    backdrop-filter: blur(3px);
+}
+
+.expiry-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+}
+
+.expiry-topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.expiry-topbar h2 {
+    margin: 0;
+}
+
+.expiry-product {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.expiry-date {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 14px;
+    color: var(--ink);
+    font-size: 1rem;
+    background: var(--field);
+    border: 1px solid var(--line-strong);
+    border-radius: 13px;
+    outline: none;
+}
+
+.expiry-date:focus {
+    background: var(--surface);
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--field-focus-ring);
+}
+
+.expiry-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.expiry-actions .button {
+    min-height: 46px;
 }
 
 .scan-dialog {
