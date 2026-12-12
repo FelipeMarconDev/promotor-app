@@ -632,8 +632,9 @@
     function getExpiryStatus(value) {
         const days = Math.round((parseIsoDate(value) - startOfToday()) / 86400000);
         if (days < 0) return "expired";
-        if (days <= 5) return "danger";
+        if (days <= 7) return "danger";
         if (days <= 15) return "warning";
+        if (days <= 30) return "caution";
         return "info";
     }
 

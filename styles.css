@@ -42,7 +42,8 @@
     --pill-danger: #dc2626;
     --pill-expired: #991b1b;
     --pill-expired-bg: #fee2e2;
-    --pill-warning: #ca8a04;
+    --pill-warning: #ea580c;
+    --pill-caution: #ca8a04;
     --pill-info: #2563eb;
     --radius: 20px;
 }
@@ -91,7 +92,8 @@
     --pill-danger: #f87171;
     --pill-expired: #ef4444;
     --pill-expired-bg: rgba(239, 68, 68, 0.16);
-    --pill-warning: #fbbf24;
+    --pill-warning: #fb923c;
+    --pill-caution: #fbbf24;
     --pill-info: #60a5fa;
 }
 
@@ -622,6 +624,10 @@ input:focus {
 
 .expiry-pill.is-warning {
     color: var(--pill-warning);
+}
+
+.expiry-pill.is-caution {
+    color: var(--pill-caution);
 }
 
 .expiry-pill.is-info {
