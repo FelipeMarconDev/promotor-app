@@ -36,7 +36,7 @@
         productName: document.querySelector("#product-name"),
         list: document.querySelector("#product-list"),
         listSearch: document.querySelector("#list-search"),
-        searchField: document.querySelector(".search-field"),
+        searchBar: document.querySelector(".list-search-bar"),
         listCount: document.querySelector("#list-count"),
         navBadge: document.querySelector("#nav-badge"),
         emptyState: document.querySelector("#empty-state"),
@@ -266,7 +266,7 @@
         elements.emptyState.hidden = hasProducts;
         elements.searchEmpty.hidden = !hasProducts || visibleProducts.length > 0;
         elements.list.hidden = !hasProducts || visibleProducts.length === 0;
-        elements.searchField.hidden = !hasProducts;
+        elements.searchBar.hidden = !hasProducts;
         elements.clearList.hidden = !hasProducts;
         elements.exportButton.disabled = !hasProducts;
     }
