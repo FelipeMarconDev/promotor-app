@@ -24,8 +24,9 @@
 ## Data
 
 - Products persist only in `localStorage` under `promoter.products.v1`; there is no backend or sync.
-- Shape: `{ barcode, name, quantity, createdAt, updatedAt }`; quantity is clamped to 0–999. The register form creates products with quantity 0; quantity is adjusted only from the list.
-- CSV import/export lives in the list view (`product,barcode` header). Import adds only unknown barcodes with quantity 0; export downloads a UTF-8 CSV.
+- Shape: `{ barcode, name, tags, quantity, createdAt, updatedAt, expiresAt }`; quantity is clamped to 0–999 and expiresAt is `YYYY-MM-DD` or empty. Tags are lowercase strings parsed from a comma-separated field (accents kept). The register form creates products with quantity 0; quantity is adjusted only from the list. Missing `tags` on existing data load as `[]`.
+- CSV import/export lives in the list view (`product,barcode` header). Import adds only unknown barcodes with quantity 0; export downloads a UTF-8 CSV. Tags are deliberately not part of the CSV.
+- The edit button opens a dialog (same shell as the expiry picker) to change name and tags; the register form offers tag suggestions from tags already used in the list.
 - The list renders sorted by quantity descending, then by `updatedAt` descending for ties (most recently changed first). Quantity changes keep the current visual order for 1.5 s after the last click, then re-sort.
 - Changing the key or shape requires a migration or an explicit reset.
 

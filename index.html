@@ -102,6 +102,20 @@
                             maxlength="120"
                         />
 
+                        <label class="field-label" for="product-tags">Categorias</label>
+                        <input
+                            id="product-tags"
+                            name="tags"
+                            type="text"
+                            autocomplete="off"
+                            autocapitalize="off"
+                            enterkeyhint="done"
+                            placeholder="Ex.: limpeza, bebidas"
+                            maxlength="240"
+                        />
+                        <p class="field-hint">Separe as categorias por vírgula. Ex.: limpeza, bebidas.</p>
+                        <div class="tag-suggestions" id="tag-suggestions" hidden></div>
+
                         <button class="button button-primary submit-button" type="submit">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
                                 <path d="M12 5v14M5 12h14" />
@@ -128,7 +142,7 @@
                         <input
                             id="list-search"
                             type="search"
-                            placeholder="Buscar produto ou código"
+                            placeholder="Buscar produto, código ou categoria"
                             aria-label="Buscar na lista"
                             autocomplete="off"
                         />
@@ -231,6 +245,48 @@
                 <div class="expiry-actions">
                     <button class="button button-secondary" id="cancel-expiry" type="button">Cancelar</button>
                     <button class="button button-primary" type="submit">Confirmar</button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog class="edit-dialog" id="edit-dialog" aria-labelledby="edit-title">
+            <form class="edit-shell" id="edit-form">
+                <div class="edit-topbar">
+                    <div>
+                        <h2 id="edit-title">Editar produto</h2>
+                    </div>
+                    <button class="icon-button" id="close-edit" type="button" aria-label="Fechar edição">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="m6 6 12 12M18 6 6 18" />
+                        </svg>
+                    </button>
+                </div>
+                <p class="edit-product" id="edit-barcode"></p>
+                <label class="field-label" for="edit-name">Nome do produto</label>
+                <input
+                    id="edit-name"
+                    name="edit-name"
+                    type="text"
+                    autocomplete="off"
+                    enterkeyhint="next"
+                    placeholder="Ex.: Arroz 5 kg"
+                    maxlength="120"
+                />
+                <label class="field-label" for="edit-tags">Categorias</label>
+                <input
+                    id="edit-tags"
+                    name="edit-tags"
+                    type="text"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    enterkeyhint="done"
+                    placeholder="Ex.: limpeza, bebidas"
+                    maxlength="240"
+                />
+                <p class="field-hint">Separe as categorias por vírgula.</p>
+                <div class="edit-actions">
+                    <button class="button button-secondary" id="cancel-edit" type="button">Cancelar</button>
+                    <button class="button button-primary" type="submit">Salvar</button>
                 </div>
             </form>
         </dialog>

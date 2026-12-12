@@ -378,6 +378,29 @@ input:focus {
     line-height: 1.45;
 }
 
+.tag-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -2px 2px 2px;
+}
+
+.tag-suggestion {
+    padding: 6px 10px;
+    color: var(--ink-soft);
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+
+.tag-suggestion:active {
+    color: var(--brand-dark);
+    background: var(--brand-soft);
+    border-color: var(--brand);
+}
+
 .button {
     display: inline-flex;
     align-items: center;
@@ -637,6 +660,12 @@ input:focus {
     color: var(--pill-info);
 }
 
+.category-pill {
+    color: var(--ink-soft);
+    background-color: var(--field);
+    border: 0;
+}
+
 .product-bottom {
     display: flex;
     align-items: center;
@@ -852,11 +881,13 @@ input:focus {
 }
 
 body:has(.scan-dialog[open]),
-body:has(.expiry-dialog[open]) {
+body:has(.expiry-dialog[open]),
+body:has(.edit-dialog[open]) {
     overflow: hidden;
 }
 
-.expiry-dialog {
+.expiry-dialog,
+.edit-dialog {
     width: min(360px, calc(100% - 32px));
     padding: 0;
     color: var(--ink);
@@ -866,30 +897,35 @@ body:has(.expiry-dialog[open]) {
     box-shadow: var(--shadow);
 }
 
-.expiry-dialog::backdrop {
+.expiry-dialog::backdrop,
+.edit-dialog::backdrop {
     background: rgba(7, 11, 18, 0.62);
     backdrop-filter: blur(3px);
 }
 
-.expiry-shell {
+.expiry-shell,
+.edit-shell {
     display: flex;
     flex-direction: column;
     gap: 10px;
     padding: 18px;
 }
 
-.expiry-topbar {
+.expiry-topbar,
+.edit-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
 
-.expiry-topbar h2 {
+.expiry-topbar h2,
+.edit-topbar h2 {
     margin: 0;
 }
 
-.expiry-product {
+.expiry-product,
+.edit-product {
     margin: 0;
     color: var(--muted);
     font-size: 0.8rem;
@@ -915,14 +951,16 @@ body:has(.expiry-dialog[open]) {
     box-shadow: 0 0 0 3px var(--field-focus-ring);
 }
 
-.expiry-actions {
+.expiry-actions,
+.edit-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
     margin-top: 4px;
 }
 
-.expiry-actions .button {
+.expiry-actions .button,
+.edit-actions .button {
     min-height: 46px;
 }
 

@@ -20,7 +20,7 @@ Abra `http://localhost:8080` no navegador. Não abra o `index.html` diretamente:
 
 Os produtos ficam salvos apenas no aparelho, em `localStorage` (`promoter.products.v1`). Não há backend nem sincronização entre dispositivos; limpar os dados do site apaga a lista.
 
-O cadastro guarda apenas código e nome. Cada produto entra na lista com 0 unidades, e a quantidade é ajustada pelos botões da própria lista.
+O cadastro guarda código, nome e categorias. As categorias são tags separadas por vírgula, salvas em minúsculas e usadas também na busca da lista. Cada produto entra na lista com 0 unidades, e a quantidade é ajustada pelos botões da própria lista. O botão de editar (lápis) abre um diálogo para alterar nome e categorias.
 
 A lista é exibida por quantidade, da maior para a menor. Em caso de empate, aparece primeiro o item alterado mais recentemente. Depois de mudar a quantidade, a reordenação só acontece 1,5 s após o último clique, para o item não mudar de lugar enquanto o usuário ajusta.
 
@@ -30,7 +30,7 @@ Itens com um código EAN-13 válido (13 dígitos com dígito verificador correto
 
 ## Importar e exportar
 
-Na aba Lista, os botões **Importar CSV** e **Exportar CSV** trocam a lista em formato CSV com as colunas `product,barcode`. A importação adiciona apenas os códigos que ainda não estão na lista, com 0 unidades; os códigos já cadastrados são ignorados. A exportação gera o arquivo `promotor-lista.csv` para a pasta de downloads do navegador.
+Na aba Lista, os botões **Importar CSV** e **Exportar CSV** trocam a lista em formato CSV com as colunas `product,barcode`. A importação adiciona apenas os códigos que ainda não estão na lista, com 0 unidades; os códigos já cadastrados são ignorados. As categorias não entram no CSV. A exportação gera o arquivo `promotor-lista.csv` para a pasta de downloads do navegador.
 
 ## Estrutura
 

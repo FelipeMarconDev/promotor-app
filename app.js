@@ -34,6 +34,8 @@
         form: document.querySelector("#product-form"),
         barcode: document.querySelector("#barcode"),
         productName: document.querySelector("#product-name"),
+        productTags: document.querySelector("#product-tags"),
+        tagSuggestions: document.querySelector("#tag-suggestions"),
         list: document.querySelector("#product-list"),
         listSearch: document.querySelector("#list-search"),
         searchField: document.querySelector(".search-field"),
@@ -60,6 +62,13 @@
         expiryProduct: document.querySelector("#expiry-product"),
         closeExpiry: document.querySelector("#close-expiry"),
         cancelExpiry: document.querySelector("#cancel-expiry"),
+        editDialog: document.querySelector("#edit-dialog"),
+        editForm: document.querySelector("#edit-form"),
+        editBarcode: document.querySelector("#edit-barcode"),
+        editName: document.querySelector("#edit-name"),
+        editTags: document.querySelector("#edit-tags"),
+        closeEdit: document.querySelector("#close-edit"),
+        cancelEdit: document.querySelector("#cancel-edit"),
         toast: document.querySelector("#toast"),
     };
 
@@ -71,6 +80,7 @@
     let currentView = "list";
     let deferredInstallPrompt = null;
     let pendingExpiryBarcode = null;
+    let pendingEditBarcode = null;
     let scanStream = null;
     let scanTimer = null;
     let scanDetector = null;
@@ -148,6 +158,15 @@
         elements.expiryDialog.addEventListener("close", () => {
             pendingExpiryBarcode = null;
         });
+        elements.productTags.addEventListener("input", renderTagSuggestions);
+        elements.productTags.addEventListener("focus", renderTagSuggestions);
+        elements.productTags.addEventListener("blur", hideTagSuggestions);
+        elements.editForm.addEventListener("submit", handleEditSubmit);
+        elements.closeEdit.addEventListener("click", closeEditDialog);
+        elements.cancelEdit.addEventListener("click", closeEditDialog);
+        elements.editDialog.addEventListener("close", () => {
+            pendingEditBarcode = null;
+        });
         window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
         window.addEventListener("appinstalled", handleAppInstalled);
         document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -193,6 +212,7 @@
 
         const barcode = elements.barcode.value.trim();
         const name = elements.productName.value.trim();
+        const tags = parseTags(elements.productTags.value);
 
         if (!barcode) {
             elements.barcode.setCustomValidity("Informe o código de barras.");
@@ -205,6 +225,7 @@
 
         if (existing) {
             if (name) existing.name = name;
+            if (tags.length > 0) existing.tags = tags;
             existing.updatedAt = Date.now();
             saveProducts();
             showToast(`"${existing.name || barcode}" já está na lista.`);
@@ -212,6 +233,7 @@
             products.unshift({
                 barcode,
                 name,
+                tags,
                 quantity: MIN_QUANTITY,
                 createdAt: Date.now(),
                 updatedAt: Date.now(),
@@ -223,6 +245,7 @@
 
         render();
         elements.form.reset();
+        elements.tagSuggestions.hidden = true;
         elements.barcode.focus({ preventScroll: true });
     }
 
@@ -241,7 +264,11 @@
         const query = normalize(elements.listSearch.value);
         const visibleProducts = products.filter((product) => {
             if (!query) return true;
-            return normalize(product.name).includes(query) || product.barcode.includes(query);
+            return (
+                normalize(product.name).includes(query) ||
+                product.barcode.includes(query) ||
+                product.tags.some((tag) => normalize(tag).includes(query))
+            );
         });
         if (reorderPending && pendingOrder) {
             const rank = new Map(pendingOrder.map((barcode, index) => [barcode, index]));
@@ -305,7 +332,7 @@
         edit.type = "button";
         edit.className = "icon-button edit-button";
         edit.dataset.action = "edit";
-        edit.setAttribute("aria-label", `Editar nome de ${product.name || product.barcode}`);
+        edit.setAttribute("aria-label", `Editar ${product.name || product.barcode}`);
         edit.innerHTML =
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 
@@ -378,6 +405,7 @@
         const middle = document.createElement("div");
         middle.className = "product-middle";
         if (product.expiresAt) middle.append(createExpiryPill(product));
+        product.tags.forEach((tag) => middle.append(createCategoryPill(tag)));
 
         bottom.append(actions, stepper);
         item.append(top, middle, bottom);
@@ -551,7 +579,7 @@
                 }
                 break;
             case "edit":
-                editProductName(product);
+                openEditDialog(product);
                 break;
             case "expiry":
                 openExpiryPicker(product.barcode);
@@ -629,6 +657,13 @@
         return pill;
     }
 
+    function createCategoryPill(tag) {
+        const pill = document.createElement("span");
+        pill.className = "pill category-pill";
+        pill.textContent = tag;
+        return pill;
+    }
+
     function getExpiryStatus(value) {
         const days = Math.round((parseIsoDate(value) - startOfToday()) / 86400000);
         if (days < 0) return "expired";
@@ -666,15 +701,105 @@
         return `${day}/${month}/${year}`;
     }
 
-    function editProductName(product) {
-        const name = window.prompt("Editar nome do produto", product.name || "");
-        if (name === null) return;
+    function openEditDialog(product) {
+        pendingEditBarcode = product.barcode;
+        elements.editBarcode.textContent = product.barcode;
+        elements.editName.value = product.name || "";
+        elements.editTags.value = product.tags.join(", ");
+        elements.editDialog.showModal();
+        elements.editName.focus();
+        elements.editName.select();
+    }
 
-        product.name = name.trim().slice(0, 120);
+    function closeEditDialog() {
+        elements.editDialog.close();
+    }
+
+    function handleEditSubmit(event) {
+        event.preventDefault();
+
+        const barcode = pendingEditBarcode;
+        if (!barcode) return;
+
+        const product = products.find((entry) => entry.barcode === barcode);
+        if (!product) return;
+
+        product.name = elements.editName.value.trim().slice(0, 120);
+        product.tags = parseTags(elements.editTags.value);
         product.updatedAt = Date.now();
         saveProducts();
+        scheduleReorder();
+        elements.editDialog.close();
         render();
-        showToast(product.name ? "Nome do produto atualizado." : "Nome do produto removido.");
+        showToast("Produto atualizado.");
+    }
+
+    function parseTags(value) {
+        const text = Array.isArray(value) ? value.join(",") : String(value ?? "");
+        const seen = new Set();
+
+        return text.split(",").reduce((tags, raw) => {
+            const tag = normalizeTag(raw);
+            if (tag && !seen.has(tag)) {
+                seen.add(tag);
+                tags.push(tag);
+            }
+            return tags;
+        }, []);
+    }
+
+    function normalizeTag(value) {
+        return String(value ?? "")
+            .trim()
+            .replace(/\s+/g, " ")
+            .slice(0, 40)
+            .toLocaleLowerCase("pt-BR");
+    }
+
+    function getKnownTags() {
+        const tags = new Set();
+        products.forEach((product) => product.tags.forEach((tag) => tags.add(tag)));
+        return Array.from(tags).sort((first, second) => first.localeCompare(second, "pt-BR"));
+    }
+
+    function renderTagSuggestions() {
+        const value = elements.productTags.value;
+        const segment = normalizeTag(value.split(",").pop() || "");
+        const used = new Set(parseTags(value));
+        const known = getKnownTags().filter((tag) => !used.has(tag));
+        const matches = (segment ? known.filter((tag) => tag.includes(segment)) : known).slice(0, 8);
+
+        elements.tagSuggestions.replaceChildren();
+        matches.forEach((tag) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "tag-suggestion";
+            button.textContent = tag;
+            button.addEventListener("pointerdown", (event) => event.preventDefault());
+            button.addEventListener("click", () => applyTagSuggestion(tag));
+            elements.tagSuggestions.append(button);
+        });
+
+        elements.tagSuggestions.hidden = matches.length === 0;
+    }
+
+    function hideTagSuggestions() {
+        window.setTimeout(() => {
+            if (document.activeElement !== elements.productTags) elements.tagSuggestions.hidden = true;
+        }, 120);
+    }
+
+    function applyTagSuggestion(tag) {
+        const segments = elements.productTags.value.split(",");
+        segments.pop();
+        const prefix = segments
+            .map((segment) => segment.trim())
+            .filter(Boolean)
+            .join(", ");
+
+        elements.productTags.value = prefix ? `${prefix}, ${tag}` : tag;
+        elements.productTags.focus();
+        renderTagSuggestions();
     }
 
     function scheduleReorder() {
@@ -759,6 +884,7 @@
             imported.push({
                 barcode,
                 name,
+                tags: [],
                 quantity: MIN_QUANTITY,
                 createdAt: now,
                 updatedAt: now,
@@ -898,6 +1024,7 @@
                 .map((item) => ({
                     barcode: item.barcode.trim(),
                     name: typeof item.name === "string" ? item.name.trim() : "",
+                    tags: Array.isArray(item.tags) ? parseTags(item.tags) : [],
                     quantity: clampQuantity(Number(item.quantity)),
                     createdAt: Number(item.createdAt) || Date.now(),
                     updatedAt: Number(item.updatedAt) || Number(item.createdAt) || Date.now(),
