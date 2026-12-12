@@ -2,6 +2,7 @@
     color-scheme: light;
     --bg: #eef2f8;
     --surface: #f6f8fc;
+    --surface-raised: #f5f9ff;
     --field: #e9eef6;
     --ink: #0f172a;
     --ink-soft: #334155;
@@ -52,6 +53,7 @@
     color-scheme: dark;
     --bg: #0b1119;
     --surface: #131b26;
+    --surface-raised: #18212e;
     --field: #0f1621;
     --ink: #e8eef7;
     --ink-soft: #c8d3e2;
@@ -476,6 +478,7 @@ input:focus {
 }
 
 .product-card.has-quantity {
+    background: var(--surface-raised);
     border-color: var(--brand);
 }
 
