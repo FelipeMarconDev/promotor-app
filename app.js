@@ -46,6 +46,7 @@
         searchEmptyText: document.querySelector("#search-empty-text"),
         filterShell: document.querySelector("#filter-shell"),
         filterButton: document.querySelector("#filter-button"),
+        filterIndicator: document.querySelector("#filter-indicator"),
         filterPanel: document.querySelector("#filter-panel"),
         filterTags: document.querySelector("#filter-tags"),
         filterClear: document.querySelector("#filter-clear"),
@@ -320,6 +321,7 @@
         elements.exportButton.disabled = !hasProducts;
 
         const hasFilters = activeTags.size > 0 || activeExpiryFilters.size > 0;
+        elements.filterIndicator.hidden = !hasFilters;
         elements.searchEmptyText.textContent = hasFilters
             ? "Nenhum produto encontrado com estes filtros."
             : "Nenhum produto encontrado para esta busca.";

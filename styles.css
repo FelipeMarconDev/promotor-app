@@ -859,17 +859,18 @@ input:focus {
 
 .filter-shell {
     position: fixed;
-    bottom: calc(85px + env(safe-area-inset-bottom));
+    bottom: calc(89px + env(safe-area-inset-bottom));
     left: max(0px, calc(50% - 240px));
     z-index: 9;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
-    margin-left: 12px;
+    margin-left: 16px;
 }
 
 .filter-button {
+    position: relative;
     display: grid;
     width: 56px;
     height: 56px;
@@ -893,12 +894,24 @@ input:focus {
     border-color: var(--brand);
 }
 
+.filter-indicator {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+    background: var(--accent);
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+}
+
 .filter-panel {
     display: flex;
     flex-direction: column;
     width: max-content;
     min-width: 180px;
-    max-width: calc(66vw - 12px);
+    max-width: calc(66vw - 16px);
     max-height: min(66dvh, calc(100dvh - 164px - env(safe-area-inset-bottom)));
     overflow: hidden;
     background: var(--surface);
