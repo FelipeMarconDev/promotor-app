@@ -162,7 +162,7 @@
                     </div>
 
                     <div class="empty-state empty-state-small" id="search-empty" hidden>
-                        <p>Nenhum produto encontrado para esta busca.</p>
+                        <p id="search-empty-text">Nenhum produto encontrado para esta busca.</p>
                         <button class="text-button" id="clear-search" type="button">Limpar busca</button>
                     </div>
 
@@ -202,6 +202,30 @@
                     <span class="nav-badge" id="nav-badge" hidden>0</span>
                 </button>
             </nav>
+        </div>
+
+        <div class="filter-shell" id="filter-shell">
+            <aside class="filter-panel" id="filter-panel" aria-label="Filtros" hidden>
+                <div class="filter-tags" id="filter-tags"></div>
+                <div class="filter-expiry" role="group" aria-label="Filtrar por validade">
+                    <button class="filter-dot is-caution" type="button" data-expiry-filter="caution" aria-pressed="false" aria-label="Validade entre 16 e 30 dias"></button>
+                    <button class="filter-dot is-warning" type="button" data-expiry-filter="warning" aria-pressed="false" aria-label="Validade entre 8 e 15 dias"></button>
+                    <button class="filter-dot is-danger" type="button" data-expiry-filter="danger" aria-pressed="false" aria-label="Validade em até 7 dias"></button>
+                    <button class="filter-dot is-expired" type="button" data-expiry-filter="expired" aria-pressed="false" aria-label="Validade vencida"></button>
+                </div>
+            </aside>
+            <button
+                class="filter-button"
+                id="filter-button"
+                type="button"
+                aria-label="Abrir filtros"
+                aria-expanded="false"
+                aria-controls="filter-panel"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3Z" />
+                </svg>
+            </button>
         </div>
 
         <dialog class="scan-dialog" id="scan-dialog" aria-labelledby="scan-title">

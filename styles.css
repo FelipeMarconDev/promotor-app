@@ -857,6 +857,141 @@ input:focus {
     place-items: center;
 }
 
+.filter-shell {
+    position: fixed;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    left: max(0px, calc(50% - 240px));
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.filter-button {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    margin-left: 12px;
+    padding: 0;
+    color: var(--brand-dark);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    box-shadow: var(--shadow);
+    place-items: center;
+}
+
+.filter-button svg {
+    width: 20px;
+    height: 20px;
+}
+
+.filter-button[aria-expanded="true"] {
+    color: var(--brand-mark-ink);
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+.filter-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(50vw, 240px);
+    height: 66dvh;
+    max-height: calc(100dvh - 144px - env(safe-area-inset-bottom));
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+}
+
+.filter-tags {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    padding: 8px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.filter-tags::-webkit-scrollbar {
+    width: 6px;
+}
+
+.filter-tags::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+}
+
+.filter-tag {
+    width: 100%;
+    padding: 9px 11px;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.filter-tag:active,
+.filter-tag.is-active {
+    color: var(--brand-dark);
+    background: var(--brand-soft);
+}
+
+.filter-empty {
+    padding: 10px 11px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.filter-expiry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.filter-dot {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background: var(--dot-color, var(--pill-caution));
+    border: 0;
+    border-radius: 50%;
+}
+
+.filter-dot.is-caution {
+    --dot-color: var(--pill-caution);
+}
+
+.filter-dot.is-warning {
+    --dot-color: var(--pill-warning);
+}
+
+.filter-dot.is-danger {
+    --dot-color: var(--pill-danger);
+}
+
+.filter-dot.is-expired {
+    --dot-color: var(--pill-expired);
+}
+
+.filter-dot.is-active {
+    box-shadow:
+        0 0 0 2px var(--surface),
+        0 0 0 4px var(--dot-color, var(--pill-caution));
+}
+
 body:has(.scan-dialog[open]),
 body:has(.expiry-dialog[open]),
 body:has(.edit-dialog[open]) {

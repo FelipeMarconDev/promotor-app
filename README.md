@@ -24,6 +24,10 @@ O cadastro guarda código, nome e categorias. As categorias são tags separadas 
 
 A lista é exibida por quantidade, da maior para a menor. Em caso de empate, aparece primeiro o item alterado mais recentemente. Depois de mudar a quantidade, a reordenação só acontece 1,5 s após o último clique, para o item não mudar de lugar enquanto o usuário ajusta.
 
+## Filtros
+
+O botão de funil, acima da navegação, abre um painel com todas as categorias (ordenadas pela frequência) e quatro círculos de validade: amarelo (16–30 dias), laranja (8–15), vermelho (até 7) e vinho (vencidos). Os filtros de categoria e de validade podem ser combinados e também valem junto com a busca por texto. O botão **Limpar filtros** aparece quando o resultado fica vazio.
+
 ## Código de barras
 
 Itens com um código EAN-13 válido (13 dígitos com dígito verificador correto) mostram o código de barras gerado localmente em SVG, sem bibliotecas externas. Códigos de outros formatos continuam aparecendo apenas como texto.

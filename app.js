@@ -43,6 +43,12 @@
         emptyState: document.querySelector("#empty-state"),
         searchEmpty: document.querySelector("#search-empty"),
         clearSearch: document.querySelector("#clear-search"),
+        searchEmptyText: document.querySelector("#search-empty-text"),
+        filterShell: document.querySelector("#filter-shell"),
+        filterButton: document.querySelector("#filter-button"),
+        filterPanel: document.querySelector("#filter-panel"),
+        filterTags: document.querySelector("#filter-tags"),
+        filterDots: document.querySelectorAll("[data-expiry-filter]"),
         clearList: document.querySelector("#clear-list"),
         importButton: document.querySelector("#import-button"),
         exportButton: document.querySelector("#export-button"),
@@ -80,6 +86,8 @@
     let deferredInstallPrompt = null;
     let pendingExpiryBarcode = null;
     let pendingEditBarcode = null;
+    const activeTags = new Set();
+    const activeExpiryFilters = new Set();
     let scanStream = null;
     let scanTimer = null;
     let scanDetector = null;
@@ -143,6 +151,11 @@
         elements.list.addEventListener("click", handleListClick);
         elements.listSearch.addEventListener("input", renderList);
         elements.clearSearch.addEventListener("click", clearSearch);
+        elements.filterButton.addEventListener("click", toggleFilterPanel);
+        elements.filterTags.addEventListener("click", handleFilterTagClick);
+        elements.filterDots.forEach((button) => {
+            button.addEventListener("click", () => toggleExpiryFilter(button));
+        });
         elements.clearList.addEventListener("click", clearList);
         elements.importButton.addEventListener("click", openImportPicker);
         elements.importInput.addEventListener("change", handleImportFile);
@@ -197,7 +210,12 @@
             }
         });
 
-        if (view === "list") renderList();
+        if (view === "list") {
+            renderList();
+        } else {
+            closeFilterPanel();
+            elements.filterShell.hidden = true;
+        }
         if (changed) window.scrollTo({ top: 0 });
     }
 
@@ -255,9 +273,17 @@
     function renderList() {
         const hasProducts = products.length > 0;
         if (!hasProducts) elements.listSearch.value = "";
+        if (!hasProducts || currentView !== "list") closeFilterPanel();
+        elements.filterShell.hidden = !hasProducts || currentView !== "list";
 
         const query = normalize(elements.listSearch.value);
         const visibleProducts = products.filter((product) => {
+            if (activeTags.size > 0 && !product.tags.some((tag) => activeTags.has(tag))) return false;
+            if (activeExpiryFilters.size > 0) {
+                if (!product.expiresAt || !activeExpiryFilters.has(getExpiryStatus(product.expiresAt))) {
+                    return false;
+                }
+            }
             if (!query) return true;
             return (
                 normalize(product.name).includes(query) ||
@@ -291,6 +317,12 @@
         elements.searchField.hidden = !hasProducts;
         elements.clearList.hidden = !hasProducts;
         elements.exportButton.disabled = !hasProducts;
+
+        const hasFilters = activeTags.size > 0 || activeExpiryFilters.size > 0;
+        elements.searchEmptyText.textContent = hasFilters
+            ? "Nenhum produto encontrado com estes filtros."
+            : "Nenhum produto encontrado para esta busca.";
+        elements.clearSearch.textContent = hasFilters ? "Limpar filtros" : "Limpar busca";
     }
 
     function createProductItem(product) {
@@ -778,8 +810,108 @@
         }, REORDER_DELAY);
     }
 
+    function toggleFilterPanel() {
+        if (elements.filterPanel.hidden) {
+            renderFilterTags();
+            renderFilterDots();
+            elements.filterPanel.hidden = false;
+            elements.filterButton.setAttribute("aria-expanded", "true");
+            elements.filterButton.setAttribute("aria-label", "Fechar filtros");
+        } else {
+            closeFilterPanel();
+        }
+    }
+
+    function closeFilterPanel() {
+        elements.filterPanel.hidden = true;
+        elements.filterButton.setAttribute("aria-expanded", "false");
+        elements.filterButton.setAttribute("aria-label", "Abrir filtros");
+    }
+
+    function renderFilterTags() {
+        const counts = new Map();
+        products.forEach((product) => {
+            product.tags.forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1));
+        });
+        let pruned = false;
+        activeTags.forEach((tag) => {
+            if (!counts.has(tag)) {
+                activeTags.delete(tag);
+                pruned = true;
+            }
+        });
+        if (pruned) renderList();
+
+        const tags = Array.from(counts.keys()).sort(
+            (first, second) =>
+                counts.get(second) - counts.get(first) || first.localeCompare(second, "pt-BR"),
+        );
+
+        elements.filterTags.replaceChildren();
+
+        if (tags.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "filter-empty";
+            empty.textContent = "Nenhuma categoria cadastrada.";
+            elements.filterTags.append(empty);
+            return;
+        }
+
+        tags.forEach((tag) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "filter-tag";
+            button.dataset.tag = tag;
+            button.textContent = tag;
+            button.setAttribute("aria-pressed", String(activeTags.has(tag)));
+            if (activeTags.has(tag)) button.classList.add("is-active");
+            elements.filterTags.append(button);
+        });
+    }
+
+    function handleFilterTagClick(event) {
+        const button = event.target.closest(".filter-tag");
+        if (!button) return;
+
+        const tag = button.dataset.tag;
+        if (activeTags.has(tag)) {
+            activeTags.delete(tag);
+        } else {
+            activeTags.add(tag);
+        }
+
+        button.classList.toggle("is-active", activeTags.has(tag));
+        button.setAttribute("aria-pressed", String(activeTags.has(tag)));
+        renderList();
+    }
+
+    function toggleExpiryFilter(button) {
+        const status = button.dataset.expiryFilter;
+        if (activeExpiryFilters.has(status)) {
+            activeExpiryFilters.delete(status);
+        } else {
+            activeExpiryFilters.add(status);
+        }
+
+        button.classList.toggle("is-active", activeExpiryFilters.has(status));
+        button.setAttribute("aria-pressed", String(activeExpiryFilters.has(status)));
+        renderList();
+    }
+
+    function renderFilterDots() {
+        elements.filterDots.forEach((button) => {
+            const active = activeExpiryFilters.has(button.dataset.expiryFilter);
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", String(active));
+        });
+    }
+
     function clearSearch() {
         elements.listSearch.value = "";
+        activeTags.clear();
+        activeExpiryFilters.clear();
+        renderFilterTags();
+        renderFilterDots();
         renderList();
         elements.listSearch.focus();
     }
@@ -789,6 +921,8 @@
         if (!window.confirm("Remover todos os produtos da lista?")) return;
 
         products = [];
+        activeTags.clear();
+        activeExpiryFilters.clear();
         saveProducts();
         render();
         showToast("Lista limpa.");
