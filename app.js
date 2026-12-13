@@ -35,7 +35,6 @@
         barcode: document.querySelector("#barcode"),
         productName: document.querySelector("#product-name"),
         productTags: document.querySelector("#product-tags"),
-        tagSuggestions: document.querySelector("#tag-suggestions"),
         list: document.querySelector("#product-list"),
         listSearch: document.querySelector("#list-search"),
         searchField: document.querySelector(".search-field"),
@@ -158,9 +157,6 @@
         elements.expiryDialog.addEventListener("close", () => {
             pendingExpiryBarcode = null;
         });
-        elements.productTags.addEventListener("input", renderTagSuggestions);
-        elements.productTags.addEventListener("focus", renderTagSuggestions);
-        elements.productTags.addEventListener("blur", hideTagSuggestions);
         elements.editForm.addEventListener("submit", handleEditSubmit);
         elements.closeEdit.addEventListener("click", closeEditDialog);
         elements.cancelEdit.addEventListener("click", closeEditDialog);
@@ -245,7 +241,6 @@
 
         render();
         elements.form.reset();
-        elements.tagSuggestions.hidden = true;
         elements.barcode.focus({ preventScroll: true });
     }
 
@@ -754,52 +749,6 @@
             .replace(/\s+/g, " ")
             .slice(0, 40)
             .toLocaleLowerCase("pt-BR");
-    }
-
-    function getKnownTags() {
-        const tags = new Set();
-        products.forEach((product) => product.tags.forEach((tag) => tags.add(tag)));
-        return Array.from(tags).sort((first, second) => first.localeCompare(second, "pt-BR"));
-    }
-
-    function renderTagSuggestions() {
-        const value = elements.productTags.value;
-        const segment = normalizeTag(value.split(",").pop() || "");
-        const used = new Set(parseTags(value));
-        const known = getKnownTags().filter((tag) => !used.has(tag));
-        const matches = (segment ? known.filter((tag) => tag.includes(segment)) : known).slice(0, 8);
-
-        elements.tagSuggestions.replaceChildren();
-        matches.forEach((tag) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "tag-suggestion";
-            button.textContent = tag;
-            button.addEventListener("pointerdown", (event) => event.preventDefault());
-            button.addEventListener("click", () => applyTagSuggestion(tag));
-            elements.tagSuggestions.append(button);
-        });
-
-        elements.tagSuggestions.hidden = matches.length === 0;
-    }
-
-    function hideTagSuggestions() {
-        window.setTimeout(() => {
-            if (document.activeElement !== elements.productTags) elements.tagSuggestions.hidden = true;
-        }, 120);
-    }
-
-    function applyTagSuggestion(tag) {
-        const segments = elements.productTags.value.split(",");
-        segments.pop();
-        const prefix = segments
-            .map((segment) => segment.trim())
-            .filter(Boolean)
-            .join(", ");
-
-        elements.productTags.value = prefix ? `${prefix}, ${tag}` : tag;
-        elements.productTags.focus();
-        renderTagSuggestions();
     }
 
     function scheduleReorder() {
