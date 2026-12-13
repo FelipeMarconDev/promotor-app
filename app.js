@@ -849,7 +849,7 @@
 
         const tags = Array.from(counts.keys()).sort(
             (first, second) =>
-                counts.get(second) - counts.get(first) || first.localeCompare(second, "pt-BR"),
+                counts.get(first) - counts.get(second) || first.localeCompare(second, "pt-BR"),
         );
 
         elements.filterTags.replaceChildren();
