@@ -1,4 +1,4 @@
-const CACHE_NAME = "promotor-shell-v39";
+const CACHE_NAME = "promotor-shell-v41";
 const APP_SHELL = [
     "./",
     "./index.html",

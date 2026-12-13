@@ -267,10 +267,6 @@
 
     function render() {
         renderList();
-
-        const total = products.length;
-        elements.navBadge.hidden = total === 0;
-        elements.navBadge.textContent = total > 999 ? "999+" : String(total);
     }
 
     function renderList() {
@@ -306,9 +302,12 @@
                 (first, second) => second.quantity - first.quantity || second.updatedAt - first.updatedAt,
             );
         }
-        const totalUnits = products.reduce((sum, product) => sum + product.quantity, 0);
+        const totalUnits = visibleProducts.reduce((sum, product) => sum + product.quantity, 0);
 
-        elements.listCount.textContent = formatCount(totalUnits, "item", "itens");
+        elements.listCount.textContent = formatCount(totalUnits, "un", "un");
+        elements.navBadge.hidden = visibleProducts.length === 0;
+        elements.navBadge.textContent =
+            visibleProducts.length > 999 ? "999+" : String(visibleProducts.length);
         elements.list.replaceChildren();
         visibleProducts.forEach((product) => {
             elements.list.append(createProductItem(product));
