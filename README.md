@@ -26,7 +26,7 @@ A lista é exibida por quantidade, da maior para a menor. Em caso de empate, apa
 
 ## Filtros
 
-O botão de funil, acima da navegação, abre um painel com até metade da largura e até 66% da altura da tela, com todas as categorias (ordenadas pela frequência) e quatro círculos de validade: amarelo (16–30 dias), laranja (8–15), vermelho (até 7) e vinho (vencidos). Os filtros de categoria e de validade podem ser combinados e também valem junto com a busca por texto. O botão **Limpar** no painel remove os filtros; tocar fora fecha o painel sem limpar a seleção, e o botão **Limpar filtros** aparece quando o resultado fica vazio. O contador ao lado de **Lista de Produtos** (unidades) e o selo da aba **Lista** (produtos) mostram apenas o que está visível, considerando busca e filtros.
+O botão de funil, acima da navegação, abre um painel com até metade da largura e até 66% da altura da tela, com todas as categorias (ordenadas pela frequência) e quatro círculos de validade: amarelo (16–30 dias), laranja (8–15), vermelho (até 7) e vinho (vencidos). Os filtros de categoria e de validade podem ser combinados e também valem junto com a busca por texto. O botão **Limpar** no painel remove os filtros; tocar fora fecha o painel sem limpar a seleção, e o botão **Limpar filtros** aparece quando o resultado fica vazio. O contador ao lado de **Lista de Produtos** (produtos) e o selo da aba **Lista** (unidades) mostram apenas o que está visível, considerando busca e filtros.
 
 ## Código de barras
 

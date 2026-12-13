@@ -304,10 +304,9 @@
         }
         const totalUnits = visibleProducts.reduce((sum, product) => sum + product.quantity, 0);
 
-        elements.listCount.textContent = formatCount(totalUnits, "un", "un");
+        elements.listCount.textContent = formatCount(visibleProducts.length, "item", "itens");
         elements.navBadge.hidden = visibleProducts.length === 0;
-        elements.navBadge.textContent =
-            visibleProducts.length > 999 ? "999+" : String(visibleProducts.length);
+        elements.navBadge.textContent = totalUnits > 999 ? "999+" : String(totalUnits);
         elements.list.replaceChildren();
         visibleProducts.forEach((product) => {
             elements.list.append(createProductItem(product));
