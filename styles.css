@@ -852,22 +852,11 @@ input:focus {
     color: #3b2500;
     font-size: 0.62rem;
     font-weight: 800;
+    white-space: nowrap;
     background: var(--accent);
     border: 2px solid var(--surface);
     border-radius: 999px;
     place-items: center;
-}
-
-.filter-indicator {
-    position: absolute;
-    top: 7px;
-    left: calc(50% + 8px);
-    width: 10px;
-    height: 10px;
-    pointer-events: none;
-    background: var(--accent);
-    border: 2px solid var(--nav-bg);
-    border-radius: 50%;
 }
 
 .filter-panel {

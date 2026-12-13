@@ -39,13 +39,13 @@
         listSearch: document.querySelector("#list-search"),
         searchField: document.querySelector(".search-field"),
         listCount: document.querySelector("#list-count"),
-        navBadge: document.querySelector("#nav-badge"),
+        qtyBadge: document.querySelector("#qty-badge"),
         emptyState: document.querySelector("#empty-state"),
         searchEmpty: document.querySelector("#search-empty"),
         clearSearch: document.querySelector("#clear-search"),
         searchEmptyText: document.querySelector("#search-empty-text"),
         filterButton: document.querySelector("#filter-button"),
-        filterIndicator: document.querySelector("#filter-indicator"),
+        filterBadge: document.querySelector("#filter-badge"),
         filterPanel: document.querySelector("#filter-panel"),
         filterTags: document.querySelector("#filter-tags"),
         filterClear: document.querySelector("#filter-clear"),
@@ -302,9 +302,12 @@
         }
         const totalUnits = visibleProducts.reduce((sum, product) => sum + product.quantity, 0);
 
-        elements.listCount.textContent = formatCount(visibleProducts.length, "item", "itens");
-        elements.navBadge.hidden = visibleProducts.length === 0;
-        elements.navBadge.textContent = totalUnits > 999 ? "999+" : String(totalUnits);
+        elements.listCount.textContent =
+            visibleProducts.length > 999
+                ? "999+ itens"
+                : formatCount(visibleProducts.length, "item", "itens");
+        elements.qtyBadge.hidden = visibleProducts.length === 0;
+        elements.qtyBadge.textContent = formatBadgeCount(totalUnits);
         elements.list.replaceChildren();
         visibleProducts.forEach((product) => {
             elements.list.append(createProductItem(product));
@@ -318,7 +321,9 @@
         elements.exportButton.disabled = !hasProducts;
 
         const hasFilters = activeTags.size > 0 || activeExpiryFilters.size > 0;
-        elements.filterIndicator.hidden = !hasFilters;
+        const activeFilterCount = activeTags.size + activeExpiryFilters.size;
+        elements.filterBadge.hidden = activeFilterCount === 0;
+        elements.filterBadge.textContent = formatBadgeCount(activeFilterCount);
         elements.searchEmptyText.textContent = hasFilters
             ? "Nenhum produto encontrado com estes filtros."
             : "Nenhum produto encontrado para esta busca.";
@@ -1107,6 +1112,10 @@
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
             .trim();
+    }
+
+    function formatBadgeCount(value) {
+        return value > 999 ? "999+" : String(value);
     }
 
     function formatCount(value, singular, plural) {
