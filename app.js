@@ -48,6 +48,7 @@
         filterButton: document.querySelector("#filter-button"),
         filterPanel: document.querySelector("#filter-panel"),
         filterTags: document.querySelector("#filter-tags"),
+        filterClear: document.querySelector("#filter-clear"),
         filterDots: document.querySelectorAll("[data-expiry-filter]"),
         clearList: document.querySelector("#clear-list"),
         importButton: document.querySelector("#import-button"),
@@ -153,9 +154,11 @@
         elements.clearSearch.addEventListener("click", clearSearch);
         elements.filterButton.addEventListener("click", toggleFilterPanel);
         elements.filterTags.addEventListener("click", handleFilterTagClick);
+        elements.filterClear.addEventListener("click", clearFilters);
         elements.filterDots.forEach((button) => {
             button.addEventListener("click", () => toggleExpiryFilter(button));
         });
+        document.addEventListener("pointerdown", handleDocumentPointerDown);
         elements.clearList.addEventListener("click", clearList);
         elements.importButton.addEventListener("click", openImportPicker);
         elements.importInput.addEventListener("change", handleImportFile);
@@ -908,12 +911,22 @@
 
     function clearSearch() {
         elements.listSearch.value = "";
+        clearFilters();
+        elements.listSearch.focus();
+    }
+
+    function clearFilters() {
         activeTags.clear();
         activeExpiryFilters.clear();
         renderFilterTags();
         renderFilterDots();
         renderList();
-        elements.listSearch.focus();
+    }
+
+    function handleDocumentPointerDown(event) {
+        if (elements.filterPanel.hidden) return;
+        if (elements.filterShell.contains(event.target)) return;
+        closeFilterPanel();
     }
 
     function clearList() {

@@ -26,7 +26,7 @@ A lista é exibida por quantidade, da maior para a menor. Em caso de empate, apa
 
 ## Filtros
 
-O botão de funil, acima da navegação, abre um painel com todas as categorias (ordenadas pela frequência) e quatro círculos de validade: amarelo (16–30 dias), laranja (8–15), vermelho (até 7) e vinho (vencidos). Os filtros de categoria e de validade podem ser combinados e também valem junto com a busca por texto. O botão **Limpar filtros** aparece quando o resultado fica vazio.
+O botão de funil, acima da navegação, abre um painel com até metade da largura e até 66% da altura da tela, com todas as categorias (ordenadas pela frequência) e quatro círculos de validade: amarelo (16–30 dias), laranja (8–15), vermelho (até 7) e vinho (vencidos). Os filtros de categoria e de validade podem ser combinados e também valem junto com a busca por texto. O botão **Limpar** no painel remove os filtros; tocar fora fecha o painel sem limpar a seleção, e o botão **Limpar filtros** aparece quando o resultado fica vazio.
 
 ## Código de barras
 
