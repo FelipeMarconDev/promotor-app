@@ -44,7 +44,6 @@
         searchEmpty: document.querySelector("#search-empty"),
         clearSearch: document.querySelector("#clear-search"),
         searchEmptyText: document.querySelector("#search-empty-text"),
-        filterShell: document.querySelector("#filter-shell"),
         filterButton: document.querySelector("#filter-button"),
         filterIndicator: document.querySelector("#filter-indicator"),
         filterPanel: document.querySelector("#filter-panel"),
@@ -218,7 +217,6 @@
             renderList();
         } else {
             closeFilterPanel();
-            elements.filterShell.hidden = true;
         }
         if (changed) window.scrollTo({ top: 0 });
     }
@@ -274,7 +272,6 @@
         const hasProducts = products.length > 0;
         if (!hasProducts) elements.listSearch.value = "";
         if (!hasProducts || currentView !== "list") closeFilterPanel();
-        elements.filterShell.hidden = !hasProducts || currentView !== "list";
 
         const query = normalize(elements.listSearch.value);
         const visibleProducts = products.filter((product) => {
@@ -925,7 +922,8 @@
 
     function handleDocumentPointerDown(event) {
         if (elements.filterPanel.hidden) return;
-        if (elements.filterShell.contains(event.target)) return;
+        if (elements.filterPanel.contains(event.target)) return;
+        if (elements.filterButton.contains(event.target)) return;
         closeFilterPanel();
     }
 

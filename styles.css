@@ -805,7 +805,7 @@ input:focus {
     bottom: 0;
     z-index: 10;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
     background: var(--nav-bg);
@@ -835,7 +835,8 @@ input:focus {
     height: 22px;
 }
 
-.nav-button.is-active {
+.nav-button.is-active,
+.nav-button[aria-expanded="true"] {
     color: var(--brand-dark);
     background: var(--brand-soft);
 }
@@ -857,62 +858,29 @@ input:focus {
     place-items: center;
 }
 
-.filter-shell {
-    position: fixed;
-    bottom: calc(89px + env(safe-area-inset-bottom));
-    left: max(0px, calc(50% - 240px));
-    z-index: 9;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    margin-left: 16px;
-}
-
-.filter-button {
-    position: relative;
-    display: grid;
-    width: 56px;
-    height: 56px;
-    padding: 0;
-    color: var(--brand-dark);
-    background: var(--brand-soft);
-    border: 1px solid var(--brand);
-    border-radius: 50%;
-    box-shadow: var(--shadow);
-    place-items: center;
-}
-
-.filter-button svg {
-    width: 24px;
-    height: 24px;
-}
-
-.filter-button[aria-expanded="true"] {
-    color: var(--brand-mark-ink);
-    background: var(--brand);
-    border-color: var(--brand);
-}
-
 .filter-indicator {
     position: absolute;
-    top: 5px;
-    right: 5px;
-    width: 12px;
-    height: 12px;
+    top: 7px;
+    left: calc(50% + 8px);
+    width: 10px;
+    height: 10px;
     pointer-events: none;
     background: var(--accent);
-    border: 2px solid var(--surface);
+    border: 2px solid var(--nav-bg);
     border-radius: 50%;
 }
 
 .filter-panel {
+    position: fixed;
+    right: max(16px, calc(50% - 224px));
+    bottom: calc(81px + env(safe-area-inset-bottom));
+    z-index: 9;
     display: flex;
     flex-direction: column;
     width: max-content;
     min-width: 180px;
     max-width: calc(66vw - 16px);
-    max-height: min(66dvh, calc(100dvh - 164px - env(safe-area-inset-bottom)));
+    max-height: min(66dvh, calc(100dvh - 100px - env(safe-area-inset-bottom)));
     overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--line);
