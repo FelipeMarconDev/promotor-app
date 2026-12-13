@@ -596,6 +596,17 @@
 
         elements.expiryDialog.showModal();
         elements.expiryDate.focus();
+        openExpiryCalendar();
+    }
+
+    function openExpiryCalendar() {
+        if (typeof elements.expiryDate.showPicker !== "function") return;
+
+        try {
+            elements.expiryDate.showPicker();
+        } catch (error) {
+            // O navegador pode bloquear o calendário sem gesto do usuário.
+        }
     }
 
     function closeExpiryPicker() {
