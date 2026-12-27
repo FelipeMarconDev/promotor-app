@@ -32,7 +32,7 @@
 - List is bottom-anchored and rendered bottom-to-top (CSS `column-reverse`); sorted by `updatedAt` descending. Expiry/edit changes keep current visual order for 1.5 s after the last action, then re-sort.
 - Selecting an item opens the top card (name, expiry date when set, barcode, actions); arrow-down collapses it. Variant strip appears between list and bottom bar only when the selected product has same-name siblings.
 - The Marcado toggle filters to marked items; a 550 ms hold or double tap on it unmarks all marked products and turns off the marked filter.
-- Filters: category sidebar selections combine with OR; expiry dots in Menu combine with OR; both combine with text search and the Marcado toggle (`markedOnly`). Selection/filters are session state, not persisted.
+- Filters: category sidebar buttons are ordered by descending product count and show unique uppercase prefixes (extended to the next letters when a prefix repeats), with the full category in `title`/`aria-label`; selections combine with OR. Expiry dots in Menu combine with OR; both combine with the Marcado toggle (`markedOnly`). There is no text search or list-count indicator; list items show name/tags/expiry only (barcode numbers appear only on the top card and variant strip). Selection/filters are session state, not persisted.
 - Changing the key or shape requires a migration or an explicit reset.
 
 ## PWA gotchas

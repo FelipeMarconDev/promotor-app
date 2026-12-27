@@ -28,13 +28,13 @@ A lista é exibida de baixo para cima, com o item alterado mais recentemente pri
 
 - **Topo (25–30% da altura):** card do item selecionado, com nome, validade (quando definida), código de barras e os botões **Deletar**, **Editar**, **Validade** e **Marcar**. Fica oculto quando nenhum item está selecionado ou quando a seta para baixo é tocada.
 - **Meio:** lista filtrada de produtos, de baixo para cima.
-- **Direita (10–15% da largura):** categorias definidas no cadastro, empilhadas de baixo para cima; tocar em uma categoria filtra a lista. No modo canhoto, a barra lateral e a barra inferior são espelhadas para a esquerda.
+- **Direita (10–15% da largura):** categorias definidas no cadastro, empilhadas de baixo para cima e ordenadas da mais comum para a menos comum; cada botão mostra a primeira letra maiúscula (ou o próximo prefixo quando houver repetição) e o nome completo fica no `title`. Tocar em uma categoria filtra a lista. No modo canhoto, a barra lateral e a barra inferior são espelhadas para a esquerda.
 - **Faixa de variantes:** ao selecionar um produto que tenha outras variantes (mesmo nome, códigos diferentes), uma faixa desliza entre a lista e a barra inferior para trocar de variante.
 - **Barra inferior:** **Menu** (pop-up com validade, modo canhoto, tema, instalar, importar/exportar CSV, limpar filtros e limpar lista), **Cadastrar** (pop-up), seta para baixo (recolhe o card superior) e **Marcado** (mostra apenas itens marcados, sobrepondo a lateral; segurar ou tocar duas vezes desmarca todos os itens).
 
-## Filtros e busca
+## Filtros
 
-A busca por texto combina com as categorias selecionadas na lateral, com os quatro filtros de validade do menu (amarelo 14–30 dias, laranja 7–13, vermelho até 6 e vinho vencidos) e com o botão **Marcado**. Os filtros de categoria e validade combinam entre si com OU; a busca e o modo marcado combinam com E. O contador ao lado da busca mostra quantos produtos estão visíveis, limitado a `999+`.
+As categorias selecionadas na lateral combinam com os quatro filtros de validade do menu (amarelo 14–30 dias, laranja 7–13, vermelho até 6 e vinho vencidos) e com o botão **Marcado**. Os filtros de categoria e validade combinam entre si com OU; o modo marcado combina com E. A interface não tem barra de busca nem contador de itens; a lista mostra apenas os produtos filtrados.
 
 ## Código de barras
 
