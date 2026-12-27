@@ -100,30 +100,45 @@
             </div>
 
             <nav class="bottom-bar" aria-label="Navegação principal">
-                <button class="bar-button" id="menu-button" type="button" aria-expanded="false" aria-controls="menu-panel">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 7h16M4 12h16M4 17h16" />
+                <div class="bar-group bar-group-start">
+                    <button class="bar-button" id="menu-button" type="button" aria-expanded="false" aria-controls="menu-panel">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 7h16M4 12h16M4 17h16" />
+                        </svg>
+                        <span>Menu</span>
+                    </button>
+                    <button class="bar-button" id="register-button" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="8" />
+                            <path d="M12 8v8M8 12h8" />
+                        </svg>
+                        <span>Cadastrar</span>
+                    </button>
+                </div>
+                <button class="bar-button collapse-button" id="collapse-highlight" type="button" aria-label="Recolher item selecionado">
+                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                        <path class="collapse-triangle" d="M7 14h18l-9 11Z" fill="currentColor" />
+                        <path class="collapse-trail trail-1" d="M10 10.5h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        <path class="collapse-trail trail-2" d="M12.5 7h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                        <path class="collapse-trail trail-3" d="M14.5 4h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
                     </svg>
-                    <span>Menu</span>
                 </button>
-                <button class="bar-button" id="register-button" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="8" />
-                        <path d="M12 8v8M8 12h8" />
-                    </svg>
-                    <span>Cadastrar</span>
-                </button>
-                <button class="bar-button" id="collapse-highlight" type="button" aria-label="Recolher item selecionado">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 5v14M6 13l6 6 6-6" />
-                    </svg>
-                </button>
-                <button class="bar-button mark-toggle" id="marked-toggle" type="button" aria-pressed="false" aria-label="Mostrar apenas itens marcados. Toque duas vezes ou segure para desmarcar todos">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M6 4h12v17l-6-4-6 4V4Z" />
-                    </svg>
-                    <span>Marcado</span>
-                </button>
+                <div class="bar-group bar-group-end">
+                    <button class="bar-button expiry-toggle" id="expiry-list-toggle" type="button" aria-pressed="false" aria-label="Mostrar apenas itens com validade">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 12 9 6.8" />
+                            <path d="m12 12-.16-3.6" />
+                        </svg>
+                        <span>Validade</span>
+                    </button>
+                    <button class="bar-button mark-toggle" id="marked-toggle" type="button" aria-pressed="false" aria-label="Mostrar apenas itens marcados. Toque duas vezes ou segure para desmarcar todos">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 4h12v17l-6-4-6 4V4Z" />
+                        </svg>
+                        <span>Marcado</span>
+                    </button>
+                </div>
             </nav>
         </div>
 

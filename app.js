@@ -7,7 +7,35 @@
     const HAND_KEY = "promoter.hand.v1";
     const MIN_QUANTITY = 0;
     const MAX_QUANTITY = 999;
-    const REORDER_DELAY = 1500;
+    const SIZE_PATTERN = /(?:^|\s)(\d+(?:[.,]\d+)?\s?[a-zA-Zµ]+)\.?$/;
+    const CONTAINER_VARIANTS = [
+        "garrafa de vidro",
+        "long neck",
+        "garrafa pet",
+        "meia garrafa",
+        "tetra pack",
+        "garrafinha",
+        "garrafão",
+        "garrafao",
+        "latinha",
+        "garrafa",
+        "bombona",
+        "squeeze",
+        "growler",
+        "unidade",
+        "caixa",
+        "fardo",
+        "barril",
+        "tijolo",
+        "balde",
+        "vidro",
+        "lata",
+        "pack",
+        "pote",
+        "saco",
+        "copo",
+        "pet",
+    ];
 
     const EAN13_LEFT_ODD = [
         "0001101", "0011001", "0010011", "0111101", "0100011",
@@ -58,6 +86,7 @@
         registerDialog: document.querySelector("#register-dialog"),
         closeRegister: document.querySelector("#close-register"),
         collapseHighlight: document.querySelector("#collapse-highlight"),
+        expiryListToggle: document.querySelector("#expiry-list-toggle"),
         markedToggle: document.querySelector("#marked-toggle"),
         handToggle: document.querySelector("#hand-toggle"),
         themeToggle: document.querySelector("#theme-toggle"),
@@ -94,15 +123,16 @@
     let products = loadProducts();
     let categories = loadCategories(products);
     let toastTimer = null;
-    let reorderTimer = null;
-    let reorderPending = false;
-    let pendingOrder = null;
+    let dragState = null;
+    let dragAutoScrollFrame = null;
+    let dragPointerY = 0;
     let deferredInstallPrompt = null;
     let pendingExpiryBarcode = null;
     let pendingEditBarcode = null;
     let selectedBarcode = null;
     let highlightCollapsed = false;
     let markedOnly = false;
+    let expiryListOnly = false;
     const activeTags = new Set();
     const activeExpiryFilters = new Set();
     let scanStream = null;
@@ -203,11 +233,16 @@
         elements.highlightActions.addEventListener("click", handleHighlightClick);
         elements.productList.addEventListener("click", handleListClick);
         elements.productList.addEventListener("keydown", handleListKeydown);
+        elements.productList.addEventListener("pointerdown", handleListPointerDown);
+        window.addEventListener("pointermove", handleListPointerMove, { passive: false });
+        window.addEventListener("pointerup", handleListPointerUp);
+        window.addEventListener("pointercancel", handleListPointerCancel);
         elements.clearSearch.addEventListener("click", handleClearSearch);
         elements.categoryList.addEventListener("click", handleCategoryClick);
         elements.variantList.addEventListener("click", handleVariantClick);
         elements.menuButton.addEventListener("click", toggleMenu);
         elements.closeMenu.addEventListener("click", closeMenu);
+        elements.expiryListToggle.addEventListener("click", toggleExpiryList);
         elements.markedToggle.addEventListener("click", handleMarkedToggleClick);
         elements.markedToggle.addEventListener("pointerdown", handleMarkedPointerDown);
         elements.markedToggle.addEventListener("pointerup", clearMarkPressTimer);
@@ -367,30 +402,37 @@
         renderCategoryManager();
         renderMenuFilters();
         updateMarkedToggle();
+        updateExpiryListToggle();
     }
 
-    function renderList() {
-        const hasProducts = products.length > 0;
-        const visibleProducts = products.filter((product) => {
+    function isFlatListingMode() {
+        return markedOnly || expiryListOnly;
+    }
+
+    function getFilteredProducts() {
+        return products.filter((product) => {
             if (activeTags.size > 0 && !product.tags.some((tag) => activeTags.has(tag))) return false;
             if (activeExpiryFilters.size > 0) {
                 if (!product.expiresAt || !activeExpiryFilters.has(getExpiryStatus(product.expiresAt))) {
                     return false;
                 }
             }
+            if (expiryListOnly && !product.expiresAt) return false;
             if (markedOnly && !product.marked) return false;
             return true;
         });
+    }
 
-        if (reorderPending && pendingOrder) {
-            const rank = new Map(pendingOrder.map((barcode, index) => [barcode, index]));
-            visibleProducts.sort(
-                (first, second) =>
-                    (rank.get(first.barcode) ?? Number.MAX_SAFE_INTEGER) -
-                    (rank.get(second.barcode) ?? Number.MAX_SAFE_INTEGER),
-            );
-        } else {
-            visibleProducts.sort((first, second) => second.updatedAt - first.updatedAt);
+    function renderList() {
+        const hasProducts = products.length > 0;
+        const visibleProducts = getFilteredProducts();
+
+        if (expiryListOnly) {
+            visibleProducts.sort((first, second) => {
+                if (!first.expiresAt) return 1;
+                if (!second.expiresAt) return -1;
+                return first.expiresAt.localeCompare(second.expiresAt);
+            });
         }
 
         if (selectedBarcode && !visibleProducts.some((product) => product.barcode === selectedBarcode)) {
@@ -399,10 +441,20 @@
         }
 
         const previousScroll = elements.productList.hidden ? 0 : elements.productList.scrollTop;
+        const groups = isFlatListingMode()
+            ? visibleProducts.map((product) => {
+                const parsed = getParsedProduct(product);
+                return {
+                    key: `barcode:${product.barcode}`,
+                    baseName: product.name || "Produto sem nome",
+                    variants: [parsed],
+                };
+            })
+            : groupProducts(visibleProducts);
 
         elements.productList.replaceChildren();
-        visibleProducts.forEach((product) => {
-            elements.productList.append(createProductItem(product));
+        groups.forEach((group) => {
+            elements.productList.append(createProductItem(group));
         });
 
         elements.emptyState.hidden = hasProducts;
@@ -414,16 +466,25 @@
         if (!elements.productList.hidden) elements.productList.scrollTop = previousScroll;
 
         elements.clearFilters.disabled =
-            activeTags.size === 0 && activeExpiryFilters.size === 0 && !markedOnly;
+            activeTags.size === 0 &&
+            activeExpiryFilters.size === 0 &&
+            !markedOnly &&
+            !expiryListOnly;
     }
 
-    function createProductItem(product) {
+    function createProductItem(group) {
+        const selectedVariant = group.variants.find(
+            (entry) => entry.product.barcode === selectedBarcode,
+        );
+        const representative = (selectedVariant || group.variants[0]).product;
+        const anyMarked = group.variants.some((entry) => entry.product.marked);
+
         const item = document.createElement("li");
         item.className = "product-card";
-        if (product.quantity > 0) item.classList.add("has-quantity");
-        if (product.barcode === selectedBarcode) item.classList.add("is-selected");
-        if (product.marked) item.classList.add("is-marked");
-        item.dataset.barcode = product.barcode;
+        if (selectedVariant) item.classList.add("is-selected");
+        if (anyMarked) item.classList.add("is-marked");
+        item.dataset.barcode = representative.barcode;
+        item.dataset.groupKey = group.key;
         item.tabIndex = 0;
 
         const top = document.createElement("div");
@@ -434,12 +495,12 @@
 
         const title = document.createElement("h3");
         title.className = "product-title";
-        title.textContent = product.name || "Produto sem nome";
+        title.textContent = group.baseName || representative.name || "Produto sem nome";
 
         copy.append(title);
         top.append(copy);
 
-        if (product.marked) {
+        if (anyMarked) {
             const mark = document.createElement("span");
             mark.className = "product-mark";
             mark.setAttribute("aria-label", "Item marcado");
@@ -448,10 +509,23 @@
             top.append(mark);
         }
 
+        if (!isFlatListingMode()) {
+            const drag = document.createElement("button");
+            drag.type = "button";
+            drag.className = "product-drag";
+            drag.setAttribute("aria-label", `Arrastar ${title.textContent} para reordenar`);
+            drag.title = "Arrastar para reordenar";
+            drag.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h8"/></svg>';
+            top.append(drag);
+        }
+
         const middle = document.createElement("div");
         middle.className = "product-middle";
-        if (product.expiresAt) middle.append(createExpiryPill(product));
-        product.tags.forEach((tag) => middle.append(createCategoryPill(tag)));
+        if (expiryListOnly && representative.expiresAt) {
+            middle.append(createExpiryPill(representative));
+        }
+        representative.tags.forEach((tag) => middle.append(createCategoryPill(tag)));
 
         item.append(top, middle);
 
@@ -537,6 +611,7 @@
     }
 
     function handleListClick(event) {
+        if (event.target.closest(".product-drag")) return;
         const card = event.target.closest(".product-card");
         if (!card) return;
         selectProduct(card.dataset.barcode);
@@ -549,6 +624,201 @@
         if (!card) return;
         event.preventDefault();
         selectProduct(card.dataset.barcode);
+    }
+
+    function handleListPointerDown(event) {
+        const handle = event.target.closest(".product-drag");
+        if (!handle || dragState) return;
+        if (event.button !== undefined && event.button !== 0) return;
+
+        const card = handle.closest(".product-card");
+        if (!card) return;
+
+        event.preventDefault();
+        const list = elements.productList;
+        const rect = card.getBoundingClientRect();
+        dragState = {
+            pointerId: event.pointerId,
+            handle,
+            card,
+            groupKey: card.dataset.groupKey,
+            startY: event.clientY,
+            grabOffset: event.clientY - rect.top,
+            startScroll: list.scrollTop,
+            targetCard: null,
+            placeAfter: false,
+            moved: false,
+        };
+        dragPointerY = event.clientY;
+
+        try {
+            handle.setPointerCapture(event.pointerId);
+        } catch (error) {
+            // Pointer capture is an enhancement; window listeners still receive moves.
+        }
+
+        card.classList.add("is-dragging");
+        list.classList.add("is-reordering");
+        startDragAutoScroll();
+    }
+
+    function handleListPointerMove(event) {
+        if (!dragState || event.pointerId !== dragState.pointerId) return;
+        event.preventDefault();
+        dragPointerY = event.clientY;
+        dragState.moved = dragState.moved || Math.abs(event.clientY - dragState.startY) > 4;
+        updateDraggedCardPosition();
+        if (dragState.moved) updateDropTarget(event.clientY);
+    }
+
+    function handleListPointerUp(event) {
+        if (!dragState || event.pointerId !== dragState.pointerId) return;
+        finishListDrag(true);
+    }
+
+    function handleListPointerCancel(event) {
+        if (!dragState || event.pointerId !== dragState.pointerId) return;
+        finishListDrag(false);
+    }
+
+    function finishListDrag(commit) {
+        const state = dragState;
+        if (!state) return;
+
+        stopDragAutoScroll();
+        state.card.style.transform = "";
+        state.card.classList.remove("is-dragging");
+        elements.productList.classList.remove("is-reordering");
+        if (state.targetCard) {
+            state.targetCard.classList.remove("drop-above", "drop-below");
+        }
+        try {
+            state.handle.releasePointerCapture(state.pointerId);
+        } catch (error) {
+            // Ignore when capture was never established.
+        }
+        dragState = null;
+
+        if (
+            commit &&
+            state.moved &&
+            state.targetCard &&
+            state.targetCard.dataset.groupKey !== state.groupKey
+        ) {
+            reorderGroups(state.groupKey, state.targetCard.dataset.groupKey, state.placeAfter);
+        }
+    }
+
+    function updateDraggedCardPosition() {
+        if (!dragState) return;
+        const scrollDelta = elements.productList.scrollTop - dragState.startScroll;
+        const offset = dragPointerY - dragState.startY + scrollDelta;
+        dragState.card.style.transform = `translateY(${offset}px)`;
+    }
+
+    function updateDropTarget(clientY) {
+        if (!dragState) return;
+        const cards = Array.from(elements.productList.querySelectorAll(".product-card")).filter(
+            (card) => card !== dragState.card,
+        );
+
+        let targetCard = null;
+        let placeAfter = false;
+        let bestDistance = Number.POSITIVE_INFINITY;
+
+        cards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
+            let distance = 0;
+            if (clientY < rect.top) distance = rect.top - clientY;
+            else if (clientY > rect.bottom) distance = clientY - rect.bottom;
+
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                targetCard = card;
+                placeAfter = clientY < rect.top + rect.height / 2;
+            }
+        });
+
+        if (dragState.targetCard && dragState.targetCard !== targetCard) {
+            dragState.targetCard.classList.remove("drop-above", "drop-below");
+        }
+        dragState.targetCard = targetCard;
+        dragState.placeAfter = placeAfter;
+
+        if (targetCard) {
+            targetCard.classList.toggle("drop-above", placeAfter);
+            targetCard.classList.toggle("drop-below", !placeAfter);
+        }
+    }
+
+    function startDragAutoScroll() {
+        stopDragAutoScroll();
+        const step = () => {
+            if (!dragState) return;
+            const list = elements.productList;
+            const rect = list.getBoundingClientRect();
+            const threshold = 42;
+            let delta = 0;
+
+            if (dragPointerY < rect.top + threshold) {
+                delta = -Math.max(4, Math.ceil((rect.top + threshold - dragPointerY) / 4));
+            } else if (dragPointerY > rect.bottom - threshold) {
+                delta = Math.max(4, Math.ceil((dragPointerY - (rect.bottom - threshold)) / 4));
+            }
+
+            if (delta !== 0) {
+                const previousScroll = list.scrollTop;
+                list.scrollTop += delta;
+                if (list.scrollTop !== previousScroll) {
+                    updateDraggedCardPosition();
+                    if (dragState.moved) updateDropTarget(dragPointerY);
+                }
+            }
+
+            dragAutoScrollFrame = window.requestAnimationFrame(step);
+        };
+        dragAutoScrollFrame = window.requestAnimationFrame(step);
+    }
+
+    function stopDragAutoScroll() {
+        if (dragAutoScrollFrame === null) return;
+        window.cancelAnimationFrame(dragAutoScrollFrame);
+        dragAutoScrollFrame = null;
+    }
+
+    function reorderGroups(draggedKey, targetKey, placeAfter) {
+        const groupOrder = [];
+        const productsByGroup = new Map();
+
+        products.forEach((product) => {
+            const key = getParsedProduct(product).groupKey;
+            if (!productsByGroup.has(key)) {
+                productsByGroup.set(key, []);
+                groupOrder.push(key);
+            }
+            productsByGroup.get(key).push(product);
+        });
+
+        const fromIndex = groupOrder.indexOf(draggedKey);
+        if (fromIndex === -1) return;
+        const [movedKey] = groupOrder.splice(fromIndex, 1);
+        const targetIndex = groupOrder.indexOf(targetKey);
+
+        if (targetIndex === -1) {
+            groupOrder.push(movedKey);
+        } else {
+            groupOrder.splice(placeAfter ? targetIndex + 1 : targetIndex, 0, movedKey);
+        }
+
+        const nextProducts = groupOrder.flatMap((key) => productsByGroup.get(key));
+        const unchanged =
+            nextProducts.length === products.length &&
+            nextProducts.every((product, index) => product === products[index]);
+        if (unchanged) return;
+
+        products = nextProducts;
+        saveProducts();
+        render();
     }
 
     function selectProduct(barcode) {
@@ -615,9 +885,6 @@
             case "remove":
                 if (window.confirm(`Remover "${product.name || product.barcode}" da lista?`)) {
                     products = products.filter((entry) => entry.barcode !== product.barcode);
-                    if (pendingOrder) {
-                        pendingOrder = pendingOrder.filter((barcode) => barcode !== product.barcode);
-                    }
                     selectedBarcode = null;
                     highlightCollapsed = false;
                     saveProducts();
@@ -696,16 +963,114 @@
         elements.markedToggle.classList.toggle("is-active", markedOnly);
     }
 
+    function toggleExpiryList() {
+        expiryListOnly = !expiryListOnly;
+        render();
+    }
+
+    function updateExpiryListToggle() {
+        elements.expiryListToggle.setAttribute("aria-pressed", String(expiryListOnly));
+        elements.expiryListToggle.classList.toggle("is-active", expiryListOnly);
+    }
+
+    function parseProductName(name) {
+        const raw = String(name || "").trim();
+        if (!raw) return { baseName: "", container: "", size: "" };
+
+        const match = raw.match(SIZE_PATTERN);
+        if (!match) return { baseName: raw, container: "", size: "" };
+
+        const size = match[1].replace(/\s+/g, " ").trim();
+        const rest = raw.slice(0, match.index).trim();
+        if (!rest) return { baseName: raw, container: "", size: "" };
+
+        const extracted = extractContainerVariant(rest);
+        return {
+            baseName: extracted.baseTokens.join(" ").trim() || rest,
+            container: extracted.container,
+            size,
+        };
+    }
+
+    function extractContainerVariant(rest) {
+        const tokens = rest.split(/\s+/).filter(Boolean);
+        const normalizedRest = normalize(rest).replace(/-/g, " ");
+
+        for (const phrase of CONTAINER_VARIANTS) {
+            const normalizedPhrase = normalize(phrase).replace(/-/g, " ");
+            if (
+                normalizedRest !== normalizedPhrase &&
+                !normalizedRest.endsWith(` ${normalizedPhrase}`)
+            ) {
+                continue;
+            }
+
+            const targetWords = normalizedPhrase.split(/\s+/).filter(Boolean).length;
+            let tokenCount = 0;
+            let wordCount = 0;
+            for (let index = tokens.length - 1; index >= 0; index -= 1) {
+                tokenCount += 1;
+                wordCount += normalize(tokens[index]).replace(/-/g, " ").split(/\s+/).filter(Boolean)
+                    .length;
+                if (wordCount >= targetWords) break;
+            }
+
+            if (tokenCount > 0 && tokenCount < tokens.length) {
+                return {
+                    container: tokens.slice(-tokenCount).join(" "),
+                    baseTokens: tokens.slice(0, -tokenCount),
+                };
+            }
+        }
+
+        return { container: "", baseTokens: tokens };
+    }
+
+    function getParsedProduct(product) {
+        const parsed = parseProductName(product.name);
+        return {
+            product,
+            ...parsed,
+            groupKey: normalize(parsed.baseName) || `barcode:${product.barcode}`,
+        };
+    }
+
+    function groupProducts(productList) {
+        const groups = new Map();
+        productList.forEach((product) => {
+            const parsed = getParsedProduct(product);
+            let group = groups.get(parsed.groupKey);
+            if (!group) {
+                group = {
+                    key: parsed.groupKey,
+                    baseName: parsed.baseName || product.name || "Produto sem nome",
+                    variants: [],
+                };
+                groups.set(parsed.groupKey, group);
+            }
+            group.variants.push(parsed);
+        });
+        return Array.from(groups.values());
+    }
+
     function getProductVariants(product) {
-        const key = normalize(product.name || "");
-        if (!key) return [];
-        return products.filter((entry) => normalize(entry.name || "") === key);
+        const selectedGroupKey = getParsedProduct(product).groupKey;
+        return getFilteredProducts().filter(
+            (entry) => getParsedProduct(entry).groupKey === selectedGroupKey,
+        );
     }
 
     function renderVariants() {
         const product = getSelectedProduct();
         const variants = product && !highlightCollapsed ? getProductVariants(product) : [];
-        const show = Boolean(product) && !highlightCollapsed && variants.length > 1;
+        const parsedSelected = product ? parseProductName(product.name) : null;
+        const hasDescriptor = Boolean(parsedSelected && (parsedSelected.container || parsedSelected.size));
+        const show =
+            Boolean(product) &&
+            !highlightCollapsed &&
+            !isFlatListingMode() &&
+            variants.length > 0 &&
+            (variants.length > 1 || hasDescriptor);
         elements.variantStrip.hidden = !show;
         if (!show) {
             elements.variantList.replaceChildren();
@@ -714,18 +1079,25 @@
 
         elements.variantList.replaceChildren();
         variants.forEach((variant) => {
+            const parsed = parseProductName(variant.name);
             const button = document.createElement("button");
             button.type = "button";
             button.className = "variant-button";
             button.dataset.variantBarcode = variant.barcode;
             button.setAttribute("aria-pressed", String(variant.barcode === product.barcode));
+            button.setAttribute("aria-label", variant.name || variant.barcode);
+            button.title = variant.name || variant.barcode;
             if (variant.barcode === product.barcode) button.classList.add("is-active");
 
-            const code = document.createElement("span");
-            code.textContent = variant.barcode;
-            const meta = document.createElement("small");
-            meta.textContent = variant.barcode === product.barcode ? "Selecionado" : "Selecionar";
-            button.append(code, meta);
+            const kind = document.createElement("span");
+            kind.className = "variant-kind";
+            kind.textContent = parsed.container || "Padrão";
+
+            const size = document.createElement("span");
+            size.className = "variant-size";
+            size.textContent = parsed.size || "—";
+
+            button.append(kind, size);
             elements.variantList.append(button);
         });
     }
@@ -936,7 +1308,6 @@
         delete product.expiresAt;
         product.updatedAt = Date.now();
         saveProducts();
-        scheduleReorder();
         elements.expiryDialog.close();
         render();
         showToast("Validade removida.");
@@ -955,7 +1326,6 @@
         product.expiresAt = value;
         product.updatedAt = Date.now();
         saveProducts();
-        scheduleReorder();
         elements.expiryDialog.close();
         render();
         showToast("Validade atualizada.");
@@ -989,7 +1359,6 @@
         ensureCategories(product.tags);
         product.updatedAt = Date.now();
         saveProducts();
-        scheduleReorder();
         elements.editDialog.close();
         render();
         showToast("Produto atualizado.");
@@ -1015,22 +1384,6 @@
             .replace(/\s+/g, " ")
             .slice(0, 40)
             .toLocaleLowerCase("pt-BR");
-    }
-
-    function scheduleReorder() {
-        if (!reorderPending) {
-            pendingOrder = Array.from(elements.productList.children, (card) => card.dataset.barcode);
-        }
-
-        reorderPending = true;
-        window.clearTimeout(reorderTimer);
-
-        reorderTimer = window.setTimeout(() => {
-            reorderTimer = null;
-            reorderPending = false;
-            pendingOrder = null;
-            render();
-        }, REORDER_DELAY);
     }
 
     function toggleMenu() {
@@ -1062,7 +1415,10 @@
             button.setAttribute("aria-pressed", String(active));
         });
         elements.clearFilters.disabled =
-            activeTags.size === 0 && activeExpiryFilters.size === 0 && !markedOnly;
+            activeTags.size === 0 &&
+            activeExpiryFilters.size === 0 &&
+            !markedOnly &&
+            !expiryListOnly;
     }
 
     function toggleExpiryFilter(button) {
@@ -1083,6 +1439,7 @@
         activeTags.clear();
         activeExpiryFilters.clear();
         markedOnly = false;
+        expiryListOnly = false;
         render();
     }
 
@@ -1094,6 +1451,7 @@
         activeTags.clear();
         activeExpiryFilters.clear();
         markedOnly = false;
+        expiryListOnly = false;
         selectedBarcode = null;
         highlightCollapsed = false;
         saveProducts();
