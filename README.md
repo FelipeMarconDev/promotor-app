@@ -13,20 +13,28 @@ Abra `http://localhost:8080` no navegador. Não abra o `index.html` diretamente:
 ## Instalar no Android
 
 1. Abra o endereço no Chrome.
-2. Toque em **Instalar** (ou use o menu → **Instalar app** / **Adicionar à tela inicial**).
+2. Toque em **Instalar app** dentro do menu (ou use o menu do navegador).
 3. Depois da primeira visita, o app continua abrindo sem conexão.
 
 ## Dados
 
-Os produtos ficam salvos apenas no aparelho, em `localStorage` (`promoter.products.v1`). Não há backend nem sincronização entre dispositivos; limpar os dados do site apaga a lista.
+Os produtos ficam salvos apenas no aparelho, em `localStorage` (`promoter.products.v1`). As categorias definidas pelo usuário ficam em `promoter.categories.v1`. Não há backend nem sincronização entre dispositivos; limpar os dados do site apaga a lista.
 
-O cadastro guarda código, nome e categorias. As categorias são tags separadas por vírgula, salvas em minúsculas e usadas também na busca da lista. Cada produto entra na lista com 0 unidades, e a quantidade é ajustada pelos botões da própria lista. O botão de editar (lápis) abre um diálogo para alterar nome e categorias.
+O cadastro guarda código, nome, categorias e uma marcação opcional. As categorias são tags separadas por vírgula, salvas em minúsculas, e também podem ser criadas/removidas no diálogo **Cadastrar**. Não há mais contadores de quantidade na interface; o campo `quantity` continua nos dados antigos por compatibilidade. O botão **Editar** do card superior abre um diálogo para alterar nome e categorias.
 
-A lista é exibida por quantidade, da maior para a menor. Em caso de empate, aparece primeiro o item alterado mais recentemente. Depois de mudar a quantidade, a reordenação só acontece 1,5 s após o último clique, para o item não mudar de lugar enquanto o usuário ajusta.
+A lista é exibida de baixo para cima, com o item alterado mais recentemente primeiro. Depois de alterar validade ou edição, a reordenação só acontece 1,5 s após a última ação.
 
-## Filtros
+## Interface
 
-A barra inferior tem três abas: **Cadastrar**, **Lista** e **Filtrar**. A aba **Filtrar** abre um painel à direita, acima da barra, com até 66% da largura e até 66% da altura da tela, com todas as categorias (da menor para a maior frequência) e quatro círculos de validade: amarelo (14–30 dias), laranja (7–13), vermelho (até 6) e vinho (vencidos). Os filtros de categoria e de validade podem ser combinados e também valem junto com a busca por texto. O botão **Limpar** no painel remove os filtros; tocar fora fecha o painel sem limpar a seleção, e o botão **Limpar filtros** aparece quando o resultado fica vazio. Um selo na aba **Filtrar** mostra quantos filtros estão ativos. O contador ao lado de **Lista de Produtos** mostra quantos produtos estão visíveis, e o selo da aba **Lista** (`#qty-badge`) mostra a soma das quantidades, sempre considerando busca e filtros. Os três indicadores numéricos limitam a exibição em `999+`.
+- **Topo (25–30% da altura):** card do item selecionado, com nome, validade (quando definida), código de barras e os botões **Deletar**, **Editar**, **Validade** e **Marcar**. Fica oculto quando nenhum item está selecionado ou quando a seta para baixo é tocada.
+- **Meio:** lista filtrada de produtos, de baixo para cima.
+- **Direita (10–15% da largura):** categorias definidas no cadastro, empilhadas de baixo para cima; tocar em uma categoria filtra a lista. No modo canhoto, a barra lateral e a barra inferior são espelhadas para a esquerda.
+- **Faixa de variantes:** ao selecionar um produto que tenha outras variantes (mesmo nome, códigos diferentes), uma faixa desliza entre a lista e a barra inferior para trocar de variante.
+- **Barra inferior:** **Menu** (pop-up com validade, modo canhoto, tema, instalar, importar/exportar CSV, limpar filtros e limpar lista), **Cadastrar** (pop-up), seta para baixo (recolhe o card superior) e **Marcado** (mostra apenas itens marcados, sobrepondo a lateral; segurar ou tocar duas vezes desmarca todos os itens).
+
+## Filtros e busca
+
+A busca por texto combina com as categorias selecionadas na lateral, com os quatro filtros de validade do menu (amarelo 14–30 dias, laranja 7–13, vermelho até 6 e vinho vencidos) e com o botão **Marcado**. Os filtros de categoria e validade combinam entre si com OU; a busca e o modo marcado combinam com E. O contador ao lado da busca mostra quantos produtos estão visíveis, limitado a `999+`.
 
 ## Código de barras
 
@@ -34,13 +42,13 @@ Itens com um código EAN-13 válido (13 dígitos com dígito verificador correto
 
 ## Importar e exportar
 
-Na aba Lista, os botões **Importar CSV** e **Exportar CSV** trocam a lista em formato CSV com as colunas `product,barcode`. A importação adiciona apenas os códigos que ainda não estão na lista, com 0 unidades; os códigos já cadastrados são ignorados. As categorias não entram no CSV. A exportação gera o arquivo `promotor-lista.csv` para a pasta de downloads do navegador.
+No menu, **Importar CSV** e **Exportar CSV** trocam a lista em formato CSV com as colunas `product,barcode`. A importação adiciona apenas os códigos que ainda não estão na lista, com 0 unidades; os códigos já cadastrados são ignorados. As categorias e marcações não entram no CSV. A exportação gera o arquivo `promotor-lista.csv` para a pasta de downloads do navegador.
 
 ## Estrutura
 
-- `index.html` — interface de cadastro, lista de retirada e leitor de código.
-- `styles.css` — estilos mobile-first.
-- `app.js` — estado local, persistência, leitura de código, renderização de código de barras EAN-13 e instalação.
+- `index.html` — shell da lista, card superior, lateral, barra inferior, menu, cadastro e diálogos.
+- `styles.css` — estilos mobile-first, temas claro/escuro e modo canhoto.
+- `app.js` — estado local, persistência, categorias, marcação, variantes, leitura de código, código de barras EAN-13 e instalação.
 - `sw.js` — cache offline.
 - `manifest.webmanifest` + `icons/` — configuração e ícones do PWA.
 
