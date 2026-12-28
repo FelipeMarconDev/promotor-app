@@ -132,6 +132,7 @@
     let pendingEditBarcode = null;
     let selectedBarcode = null;
     let highlightCollapsed = false;
+    let revealSelectedPending = false;
     let markedOnly = false;
     let expiryListOnly = false;
     const activeTags = new Set();
@@ -409,6 +410,16 @@
         updateListBadges();
         updateMarkedToggle();
         updateExpiryListToggle();
+        if (revealSelectedPending) {
+            revealSelectedPending = false;
+            window.requestAnimationFrame(revealSelectedProduct);
+        }
+    }
+
+    function revealSelectedProduct() {
+        const card = elements.productList.querySelector(".product-card.is-selected");
+        if (!card || elements.productList.hidden) return;
+        card.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
 
     function isFlatListingMode() {
@@ -854,6 +865,7 @@
         if (!barcode) return;
         selectedBarcode = barcode;
         highlightCollapsed = false;
+        revealSelectedPending = true;
         render();
     }
 
