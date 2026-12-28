@@ -69,6 +69,7 @@
         searchEmpty: document.querySelector("#search-empty"),
         clearSearch: document.querySelector("#clear-search"),
         highlightCard: document.querySelector("#highlight-card"),
+        highlightEyebrow: document.querySelector("#highlight-eyebrow"),
         highlightName: document.querySelector("#highlight-name"),
         highlightMeta: document.querySelector("#highlight-meta"),
         highlightBarcode: document.querySelector("#highlight-barcode"),
@@ -509,7 +510,6 @@
         if (expiryListOnly && representative.expiresAt) {
             middle.append(createExpiryPill(representative));
         }
-        representative.tags.forEach((tag) => middle.append(createCategoryPill(tag)));
 
         item.append(top, middle);
 
@@ -828,8 +828,13 @@
         const product = getSelectedProduct();
         const show = Boolean(product) && !highlightCollapsed;
         elements.highlightCard.hidden = !show;
-        if (!product) return;
+        if (!product) {
+            elements.highlightCard.classList.remove("is-marked");
+            return;
+        }
 
+        elements.highlightCard.classList.toggle("is-marked", product.marked);
+        elements.highlightEyebrow.textContent = product.marked ? "Marcado" : "Selecionado";
         elements.highlightName.textContent = product.name || "Produto sem nome";
         elements.highlightMeta.replaceChildren();
         if (product.expiresAt) {
@@ -837,10 +842,9 @@
             label.className = "highlight-meta-label";
             label.textContent = "Validade";
             elements.highlightMeta.append(label, createExpiryPill(product));
-            elements.highlightMeta.hidden = false;
-        } else {
-            elements.highlightMeta.hidden = true;
         }
+        product.tags.forEach((tag) => elements.highlightMeta.append(createCategoryPill(tag)));
+        elements.highlightMeta.hidden = elements.highlightMeta.childElementCount === 0;
 
         elements.highlightBarcode.replaceChildren();
         elements.highlightBarcode.classList.remove("has-barcode");

@@ -154,6 +154,10 @@ h2 {
     text-transform: uppercase;
 }
 
+.highlight-card.is-marked .eyebrow {
+    color: var(--pill-caution);
+}
+
 .app-shell {
     position: relative;
     display: flex;
