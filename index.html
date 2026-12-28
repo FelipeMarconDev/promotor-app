@@ -94,12 +94,11 @@
             </div>
 
             <nav class="bottom-bar" aria-label="Navegação principal">
-                <button class="bar-button" id="register-button" type="button">
+                <button class="bar-button" id="register-button" type="button" aria-haspopup="dialog" aria-controls="register-dialog" aria-expanded="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="8" />
-                        <path d="M12 8v8M8 12h8" />
+                        <path d="M4 7h16M4 12h16M4 17h16" />
                     </svg>
-                    <span>Cadastrar</span>
+                    <span>Menu</span>
                 </button>
                 <button class="bar-button collapse-button" id="collapse-highlight" type="button" aria-label="Recolher item selecionado">
                     <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -128,180 +127,143 @@
             </nav>
         </div>
 
-        <dialog class="app-dialog" id="register-dialog" aria-labelledby="register-title">
-            <form class="dialog-shell" id="product-form">
-                <div class="dialog-topbar">
-                    <div>
-                        <p class="eyebrow">Produto</p>
-                        <h2 id="register-title">Cadastrar Produto</h2>
-                    </div>
-                    <div class="dialog-top-actions">
-                        <button class="button button-secondary dialog-menu-button" id="register-menu-button" type="button" aria-expanded="false" aria-controls="menu-panel">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M4 7h16M4 12h16M4 17h16" />
-                            </svg>
-                            <span>Menu</span>
-                        </button>
-                        <button class="icon-button" id="close-register" type="button" aria-label="Fechar cadastro">
+        <dialog class="menu-dialog" id="register-dialog" aria-labelledby="register-title">
+            <div class="menu-overlay">
+                <header class="menu-overlay-top">
+                    <div class="menu-overlay-topbar">
+                        <div class="brand brand-large">
+                            <span class="brand-mark" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                    <path d="M4 5v14M7.5 5v14M11.5 5v14M15 5v10M18.5 5v14M21 5v14" />
+                                </svg>
+                            </span>
+                            <div class="brand-copy">
+                                <strong>Promotor APP</strong>
+                                <a class="menu-overlay-link" href="https://promotor-app.felipemarcon.dev" target="_blank" rel="noopener noreferrer">Promotor-App.FelipeMarcon.dev</a>
+                            </div>
+                        </div>
+                        <button class="icon-button" id="close-menu" type="button" aria-label="Fechar menu">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                                 <path d="m6 6 12 12M18 6 6 18" />
                             </svg>
                         </button>
                     </div>
-                </div>
+                </header>
 
-                <label class="field-label" for="barcode">Código de barras</label>
-                <div class="input-row">
-                    <input
-                        id="barcode"
-                        name="barcode"
-                        type="text"
-                        inputmode="numeric"
-                        autocomplete="off"
-                        autocapitalize="off"
-                        spellcheck="false"
-                        enterkeyhint="next"
-                        placeholder="Ex.: 7891000100103"
-                        maxlength="64"
-                        pattern=".*\S.*"
-                        title="Informe um código de barras válido."
-                        required
-                    />
-                    <button class="button button-secondary scan-button" id="scan-button" type="button">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />
-                        </svg>
-                        <span>Escanear</span>
-                    </button>
-                </div>
-                <p class="field-hint">Digite ou leia o código impresso na embalagem.</p>
+                <section class="menu-overlay-middle" aria-label="Opções do app">
+                    <div class="menu-actions">
+                        <button class="menu-item" id="hand-toggle" type="button" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M8 13V5a2 2 0 1 1 4 0v6M12 11V4a2 2 0 1 1 4 0v7M16 12V6a2 2 0 1 1 4 0v8a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4 14.5a2 2 0 0 1 3.4-2.1L8 13" />
+                            </svg>
+                            <span>Modo canhoto</span>
+                            <em class="menu-item-state">Desativado</em>
+                        </button>
+                        <button class="menu-item" id="theme-toggle" type="button" aria-label="Ativar tema claro">
+                            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41" />
+                            </svg>
+                            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                            </svg>
+                            <span id="theme-toggle-label">Usar tema claro</span>
+                        </button>
+                        <button class="menu-item" id="install-button" type="button" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                            </svg>
+                            <span>Instalar app</span>
+                        </button>
+                        <button class="menu-item" id="import-button" type="button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                            </svg>
+                            <span>Importar CSV</span>
+                        </button>
+                        <button class="menu-item" id="export-button" type="button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 21V9M7 14l5-5 5 5M5 3h14" />
+                            </svg>
+                            <span>Exportar CSV</span>
+                        </button>
+                        <button class="menu-item" id="clear-filters" type="button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+                            </svg>
+                            <span>Limpar filtros</span>
+                        </button>
+                        <button class="menu-item menu-item-danger" id="clear-list" type="button" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                            </svg>
+                            <span>Limpar lista</span>
+                        </button>
+                    </div>
+                </section>
 
-                <label class="field-label" for="product-name">Nome do produto</label>
-                <input
-                    id="product-name"
-                    name="name"
-                    type="text"
-                    autocomplete="off"
-                    enterkeyhint="next"
-                    placeholder="Ex: Corona Cero Long Neck 330ml"
-                    maxlength="120"
-                />
+                <section class="menu-overlay-bottom" aria-labelledby="register-title">
+                    <h2 id="register-title">Cadastrar Produto</h2>
+                    <form class="product-form" id="product-form">
+                        <label class="field-label" for="barcode">Código de barras</label>
+                        <div class="input-row">
+                            <input
+                                id="barcode"
+                                name="barcode"
+                                type="text"
+                                inputmode="numeric"
+                                autocomplete="off"
+                                autocapitalize="off"
+                                spellcheck="false"
+                                enterkeyhint="next"
+                                placeholder="Ex.: 7891000100103"
+                                maxlength="64"
+                                pattern=".*\S.*"
+                                title="Informe um código de barras válido."
+                                required
+                            />
+                            <button class="button button-secondary scan-button" id="scan-button" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />
+                                </svg>
+                                <span>Escanear</span>
+                            </button>
+                        </div>
 
-                <label class="field-label" for="product-tags">Categorias do produto</label>
-                <input
-                    id="product-tags"
-                    name="tags"
-                    type="text"
-                    autocomplete="off"
-                    autocapitalize="off"
-                    enterkeyhint="done"
-                    placeholder="Ex: cerveja, sem álcool"
-                    maxlength="240"
-                />
-                <p class="field-hint">Separe as categorias por vírgula. Elas aparecem na lateral da lista.</p>
-
-                <div class="category-manager-block">
-                    <label class="field-label" for="category-input">Categorias do app</label>
-                    <div class="input-row category-add-row">
+                        <label class="field-label" for="product-name">Nome do produto</label>
                         <input
-                            id="category-input"
+                            id="product-name"
+                            name="name"
                             type="text"
                             autocomplete="off"
-                            autocapitalize="off"
+                            enterkeyhint="next"
+                            placeholder="Ex: Nome Produto Variante XXXun"
+                            maxlength="120"
+                        />
+
+                        <label class="field-label" for="product-category">Categoria do produto</label>
+                        <input
+                            class="category-input"
+                            id="product-category"
+                            name="category"
+                            type="text"
+                            autocomplete="off"
+                            autocapitalize="words"
                             enterkeyhint="done"
-                            placeholder="Ex: bebidas"
+                            placeholder="Ex: Categoria"
                             maxlength="40"
                         />
-                        <button class="button button-secondary" id="add-category" type="button">Adicionar</button>
-                    </div>
-                    <div class="category-chips" id="category-manager"></div>
-                </div>
+                        <p class="field-hint">Aparece na lateral da lista.</p>
 
-                <button class="button button-primary submit-button" type="submit">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-                        <path d="M12 5v14M5 12h14" />
-                    </svg>
-                    Adicionar à lista
-                </button>
-                <p class="form-note">Os dados ficam salvos apenas neste aparelho. O app funciona offline depois da primeira visita.</p>
-            </form>
-            <div class="menu-panel" id="menu-panel" role="dialog" aria-label="Menu" hidden>
-                <div class="menu-head">
-                    <div class="brand brand-small">
-                        <span class="brand-mark" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                <path d="M4 5v14M7.5 5v14M11.5 5v14M15 5v10M18.5 5v14M21 5v14" />
+                        <button class="button button-primary submit-button" type="submit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                                <path d="M12 5v14M5 12h14" />
                             </svg>
-                        </span>
-                        <div class="brand-copy">
-                            <strong>Promotor APP</strong>
-                            <span>Menu</span>
-                        </div>
-                    </div>
-                    <button class="icon-button" id="close-menu" type="button" aria-label="Fechar menu">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                            <path d="m6 6 12 12M18 6 6 18" />
-                        </svg>
-                    </button>
-                </div>
-                <div class="menu-section">
-                    <p class="menu-label">Filtrar por validade</p>
-                    <div class="filter-expiry" role="group" aria-label="Filtrar por validade">
-                        <button class="filter-dot is-caution" type="button" data-expiry-filter="caution" aria-pressed="false" aria-label="Validade entre 14 e 30 dias"></button>
-                        <button class="filter-dot is-warning" type="button" data-expiry-filter="warning" aria-pressed="false" aria-label="Validade entre 7 e 13 dias"></button>
-                        <button class="filter-dot is-danger" type="button" data-expiry-filter="danger" aria-pressed="false" aria-label="Validade em até 6 dias"></button>
-                        <button class="filter-dot is-expired" type="button" data-expiry-filter="expired" aria-pressed="false" aria-label="Validade vencida"></button>
-                    </div>
-                </div>
-                <div class="menu-actions">
-                    <button class="menu-item" id="hand-toggle" type="button" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M8 13V5a2 2 0 1 1 4 0v6M12 11V4a2 2 0 1 1 4 0v7M16 12V6a2 2 0 1 1 4 0v8a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4 14.5a2 2 0 0 1 3.4-2.1L8 13" />
-                        </svg>
-                        <span>Modo canhoto</span>
-                        <em class="menu-item-state">Desativado</em>
-                    </button>
-                    <button class="menu-item" id="theme-toggle" type="button" aria-label="Ativar tema claro">
-                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4" />
-                            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41" />
-                        </svg>
-                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-                        </svg>
-                        <span id="theme-toggle-label">Usar tema claro</span>
-                    </button>
-                    <button class="menu-item" id="install-button" type="button" hidden>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
-                        </svg>
-                        <span>Instalar app</span>
-                    </button>
-                    <button class="menu-item" id="import-button" type="button">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
-                        </svg>
-                        <span>Importar CSV</span>
-                    </button>
-                    <button class="menu-item" id="export-button" type="button">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 21V9M7 14l5-5 5 5M5 3h14" />
-                        </svg>
-                        <span>Exportar CSV</span>
-                    </button>
-                    <button class="menu-item" id="clear-filters" type="button">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
-                        </svg>
-                        <span>Limpar filtros</span>
-                    </button>
-                    <button class="menu-item menu-item-danger" id="clear-list" type="button" hidden>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
-                        </svg>
-                        <span>Limpar lista</span>
-                    </button>
-                </div>
+                            Adicionar à lista
+                        </button>
+                        <p class="form-note">Salvo neste aparelho; funciona offline.</p>
+                    </form>
+                </section>
             </div>
         </dialog>
 
@@ -372,18 +334,18 @@
                     placeholder="Ex: Corona Cero Long Neck 330ml"
                     maxlength="120"
                 />
-                <label class="field-label" for="edit-tags">Categorias</label>
+                <label class="field-label" for="edit-category">Categoria</label>
                 <input
-                    id="edit-tags"
-                    name="edit-tags"
+                    class="category-input"
+                    id="edit-category"
+                    name="edit-category"
                     type="text"
                     autocomplete="off"
-                    autocapitalize="off"
+                    autocapitalize="words"
                     enterkeyhint="done"
-                    placeholder="Ex: cerveja, sem álcool"
-                    maxlength="240"
+                    placeholder="Ex: Categoria"
+                    maxlength="40"
                 />
-                <p class="field-hint">Separe as categorias por vírgula.</p>
                 <div class="dialog-actions">
                     <button class="button button-secondary" id="cancel-edit" type="button">Cancelar</button>
                     <button class="button button-primary" type="submit">Salvar</button>

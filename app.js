@@ -61,10 +61,7 @@
         form: document.querySelector("#product-form"),
         barcode: document.querySelector("#barcode"),
         productName: document.querySelector("#product-name"),
-        productTags: document.querySelector("#product-tags"),
-        categoryInput: document.querySelector("#category-input"),
-        addCategory: document.querySelector("#add-category"),
-        categoryManager: document.querySelector("#category-manager"),
+        productCategory: document.querySelector("#product-category"),
         productList: document.querySelector("#product-list"),
         emptyState: document.querySelector("#empty-state"),
         searchEmpty: document.querySelector("#search-empty"),
@@ -77,13 +74,10 @@
         categoryList: document.querySelector("#category-list"),
         variantStrip: document.querySelector("#variant-strip"),
         variantList: document.querySelector("#variant-list"),
-        menuPanel: document.querySelector("#menu-panel"),
         closeMenu: document.querySelector("#close-menu"),
         registerButton: document.querySelector("#register-button"),
         openRegisterTriggers: document.querySelectorAll("[data-open-register]"),
         registerDialog: document.querySelector("#register-dialog"),
-        registerMenuButton: document.querySelector("#register-menu-button"),
-        closeRegister: document.querySelector("#close-register"),
         collapseHighlight: document.querySelector("#collapse-highlight"),
         expiryListToggle: document.querySelector("#expiry-list-toggle"),
         expiryBadge: document.querySelector("#expiry-badge"),
@@ -99,7 +93,6 @@
         importButton: document.querySelector("#import-button"),
         exportButton: document.querySelector("#export-button"),
         importInput: document.querySelector("#import-input"),
-        filterDots: document.querySelectorAll("[data-expiry-filter]"),
         scanButton: document.querySelector("#scan-button"),
         scanDialog: document.querySelector("#scan-dialog"),
         scanVideo: document.querySelector("#scan-video"),
@@ -115,7 +108,7 @@
         editForm: document.querySelector("#edit-form"),
         editBarcode: document.querySelector("#edit-barcode"),
         editName: document.querySelector("#edit-name"),
-        editTags: document.querySelector("#edit-tags"),
+        editCategory: document.querySelector("#edit-category"),
         closeEdit: document.querySelector("#close-edit"),
         cancelEdit: document.querySelector("#cancel-edit"),
         toast: document.querySelector("#toast"),
@@ -136,7 +129,6 @@
     let markedOnly = false;
     let expiryListOnly = false;
     const activeTags = new Set();
-    const activeExpiryFilters = new Set();
     let scanStream = null;
     let scanTimer = null;
     let scanDetector = null;
@@ -230,7 +222,10 @@
             button.addEventListener("click", openRegisterDialog);
         });
         elements.registerButton.addEventListener("click", openRegisterDialog);
-        elements.closeRegister.addEventListener("click", closeRegisterDialog);
+        elements.closeMenu.addEventListener("click", closeRegisterDialog);
+        elements.registerDialog.addEventListener("close", () => {
+            elements.registerButton.setAttribute("aria-expanded", "false");
+        });
         elements.collapseHighlight.addEventListener("click", collapseHighlight);
         elements.highlightActions.addEventListener("click", handleHighlightClick);
         elements.productList.addEventListener("click", handleListClick);
@@ -242,8 +237,6 @@
         elements.clearSearch.addEventListener("click", handleClearSearch);
         elements.categoryList.addEventListener("click", handleCategoryClick);
         elements.variantList.addEventListener("click", handleVariantClick);
-        elements.registerMenuButton.addEventListener("click", toggleMenu);
-        elements.closeMenu.addEventListener("click", closeMenu);
         elements.expiryListToggle.addEventListener("click", toggleExpiryList);
         elements.markedToggle.addEventListener("click", handleMarkedToggleClick);
         elements.markedToggle.addEventListener("pointerdown", handleMarkedPointerDown);
@@ -251,22 +244,14 @@
         elements.markedToggle.addEventListener("pointercancel", clearMarkPressTimer);
         elements.markedToggle.addEventListener("pointerleave", clearMarkPressTimer);
         elements.markedToggle.addEventListener("contextmenu", (event) => event.preventDefault());
-        elements.filterDots.forEach((button) => {
-            button.addEventListener("click", () => toggleExpiryFilter(button));
-        });
         elements.clearFilters.addEventListener("click", clearAllFilters);
         elements.clearList.addEventListener("click", clearList);
         elements.importButton.addEventListener("click", openImportPicker);
         elements.importInput.addEventListener("change", handleImportFile);
         elements.exportButton.addEventListener("click", exportCsv);
         elements.installButton.addEventListener("click", handleInstallClick);
-        elements.addCategory.addEventListener("click", addCategoryFromInput);
-        elements.categoryInput.addEventListener("keydown", (event) => {
-            if (event.key !== "Enter") return;
-            event.preventDefault();
-            addCategoryFromInput();
-        });
-        elements.categoryManager.addEventListener("click", handleCategoryManagerClick);
+        elements.productCategory.addEventListener("blur", capitalizeCategoryInput);
+        elements.editCategory.addEventListener("blur", capitalizeCategoryInput);
         elements.scanButton.addEventListener("click", startScan);
         elements.closeScan.addEventListener("click", stopScan);
         elements.scanDialog.addEventListener("close", stopScan);
@@ -282,25 +267,22 @@
         elements.editDialog.addEventListener("close", () => {
             pendingEditBarcode = null;
         });
-        document.addEventListener("pointerdown", handleDocumentPointerDown);
-        document.addEventListener("keydown", (event) => {
-            if (event.key !== "Escape" || elements.menuPanel.hidden) return;
-            event.preventDefault();
-            closeMenu();
-        });
         window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
         window.addEventListener("appinstalled", handleAppInstalled);
     }
 
+    function capitalizeCategoryInput(event) {
+        event.currentTarget.value = normalizeCategory(event.currentTarget.value);
+    }
+
     function openRegisterDialog() {
-        if (!elements.menuPanel.hidden) closeMenu();
         if (!elements.registerDialog.open) elements.registerDialog.showModal();
-        renderCategoryManager();
+        elements.registerButton.setAttribute("aria-expanded", "true");
         elements.barcode.focus({ preventScroll: true });
     }
 
     function closeRegisterDialog() {
-        if (!elements.menuPanel.hidden) closeMenu();
+        elements.registerButton.setAttribute("aria-expanded", "false");
         if (elements.registerDialog.open) elements.registerDialog.close();
     }
 
@@ -311,7 +293,8 @@
 
         const barcode = elements.barcode.value.trim();
         const name = elements.productName.value.trim();
-        const tags = parseTags(elements.productTags.value);
+        const category = normalizeCategory(elements.productCategory.value);
+        const tags = category ? [category] : [];
 
         if (!barcode) {
             elements.barcode.setCustomValidity("Informe o código de barras.");
@@ -320,7 +303,6 @@
             return;
         }
 
-        ensureCategories(tags);
         const existing = products.find((product) => product.barcode === barcode);
 
         if (existing) {
@@ -344,6 +326,7 @@
             showToast(`"${name || barcode}" adicionado à lista.`);
         }
 
+        syncCategories();
         selectedBarcode = barcode;
         highlightCollapsed = false;
         elements.form.reset();
@@ -351,62 +334,11 @@
         render();
     }
 
-    function ensureCategories(tags) {
-        let changed = false;
-        tags.forEach((tag) => {
-            if (!categories.includes(tag)) {
-                categories.push(tag);
-                changed = true;
-            }
-        });
-        if (changed) saveCategories();
-    }
-
-    function addCategoryFromInput() {
-        const tag = normalizeTag(elements.categoryInput.value);
-        if (!tag) return;
-
-        elements.categoryInput.value = "";
-        if (categories.includes(tag)) {
-            showToast("Categoria já cadastrada.");
-            return;
-        }
-
-        categories.push(tag);
-        saveCategories();
-        render();
-        showToast("Categoria adicionada.");
-    }
-
-    function handleCategoryManagerClick(event) {
-        const button = event.target.closest("[data-remove-category]");
-        if (!button) return;
-        removeCategory(button.dataset.removeCategory);
-    }
-
-    function removeCategory(tag) {
-        if (!tag) return;
-
-        categories = categories.filter((entry) => entry !== tag);
-        activeTags.delete(tag);
-        products.forEach((product) => {
-            if (product.tags.includes(tag)) {
-                product.tags = product.tags.filter((entry) => entry !== tag);
-            }
-        });
-        saveProducts();
-        saveCategories();
-        render();
-        showToast("Categoria removida.");
-    }
-
     function render() {
         renderList();
         renderHighlight();
         renderVariants();
         renderCategorySidebar();
-        renderCategoryManager();
-        renderMenuFilters();
         updateListBadges();
         updateMarkedToggle();
         updateExpiryListToggle();
@@ -429,11 +361,6 @@
     function getBaseFilteredProducts() {
         return products.filter((product) => {
             if (activeTags.size > 0 && !product.tags.some((tag) => activeTags.has(tag))) return false;
-            if (activeExpiryFilters.size > 0) {
-                if (!product.expiresAt || !activeExpiryFilters.has(getExpiryStatus(product.expiresAt))) {
-                    return false;
-                }
-            }
             return true;
         });
     }
@@ -507,7 +434,6 @@
 
         elements.clearFilters.disabled =
             activeTags.size === 0 &&
-            activeExpiryFilters.size === 0 &&
             !markedOnly &&
             !expiryListOnly;
     }
@@ -926,6 +852,7 @@
                     selectedBarcode = null;
                     highlightCollapsed = false;
                     saveProducts();
+                    syncCategories();
                     render();
                     showToast("Produto removido da lista.");
                 }
@@ -1163,7 +1090,6 @@
 
     function renderCategorySidebar() {
         const counts = new Map();
-        categories.forEach((tag) => counts.set(tag, 0));
         products.forEach((product) => {
             product.tags.forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1));
         });
@@ -1228,37 +1154,6 @@
             activeTags.add(tag);
         }
         render();
-    }
-
-    function renderCategoryManager() {
-        const sorted = categories.slice().sort((first, second) => first.localeCompare(second, "pt-BR"));
-        elements.categoryManager.replaceChildren();
-
-        if (sorted.length === 0) {
-            const empty = document.createElement("p");
-            empty.className = "category-manager-empty";
-            empty.textContent = "Nenhuma categoria cadastrada ainda.";
-            elements.categoryManager.append(empty);
-            return;
-        }
-
-        sorted.forEach((tag) => {
-            const chip = document.createElement("span");
-            chip.className = "category-chip";
-
-            const label = document.createElement("span");
-            label.textContent = tag;
-
-            const remove = document.createElement("button");
-            remove.type = "button";
-            remove.className = "chip-remove";
-            remove.dataset.removeCategory = tag;
-            remove.setAttribute("aria-label", `Remover categoria ${tag}`);
-            remove.textContent = "×";
-
-            chip.append(label, remove);
-            elements.categoryManager.append(chip);
-        });
     }
 
     function createExpiryPill(product) {
@@ -1388,7 +1283,7 @@
         pendingEditBarcode = product.barcode;
         elements.editBarcode.textContent = product.barcode;
         elements.editName.value = product.name || "";
-        elements.editTags.value = product.tags.join(", ");
+        elements.editCategory.value = product.tags[0] || "";
         elements.editDialog.showModal();
         elements.editName.focus();
         elements.editName.select();
@@ -1408,10 +1303,11 @@
         if (!product) return;
 
         product.name = elements.editName.value.trim().slice(0, 120);
-        product.tags = parseTags(elements.editTags.value);
-        ensureCategories(product.tags);
+        const category = normalizeCategory(elements.editCategory.value);
+        product.tags = category ? [category] : [];
         product.updatedAt = Date.now();
         saveProducts();
+        syncCategories();
         elements.editDialog.close();
         render();
         showToast("Produto atualizado.");
@@ -1422,7 +1318,7 @@
         const seen = new Set();
 
         return text.split(",").reduce((tags, raw) => {
-            const tag = normalizeTag(raw);
+            const tag = normalizeCategory(raw);
             if (tag && !seen.has(tag)) {
                 seen.add(tag);
                 tags.push(tag);
@@ -1431,57 +1327,14 @@
         }, []);
     }
 
-    function normalizeTag(value) {
-        return String(value ?? "")
+    function normalizeCategory(value) {
+        const text = String(value ?? "")
             .trim()
             .replace(/\s+/g, " ")
             .slice(0, 40)
             .toLocaleLowerCase("pt-BR");
-    }
-
-    function toggleMenu() {
-        if (elements.menuPanel.hidden) {
-            renderMenuFilters();
-            elements.menuPanel.hidden = false;
-            elements.registerMenuButton.setAttribute("aria-expanded", "true");
-        } else {
-            closeMenu();
-        }
-    }
-
-    function closeMenu() {
-        elements.menuPanel.hidden = true;
-        elements.registerMenuButton.setAttribute("aria-expanded", "false");
-    }
-
-    function handleDocumentPointerDown(event) {
-        if (elements.menuPanel.hidden) return;
-        if (elements.menuPanel.contains(event.target)) return;
-        if (elements.registerMenuButton.contains(event.target)) return;
-        closeMenu();
-    }
-
-    function renderMenuFilters() {
-        elements.filterDots.forEach((button) => {
-            const active = activeExpiryFilters.has(button.dataset.expiryFilter);
-            button.classList.toggle("is-active", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
-        elements.clearFilters.disabled =
-            activeTags.size === 0 &&
-            activeExpiryFilters.size === 0 &&
-            !markedOnly &&
-            !expiryListOnly;
-    }
-
-    function toggleExpiryFilter(button) {
-        const status = button.dataset.expiryFilter;
-        if (activeExpiryFilters.has(status)) {
-            activeExpiryFilters.delete(status);
-        } else {
-            activeExpiryFilters.add(status);
-        }
-        render();
+        if (!text) return "";
+        return text.charAt(0).toLocaleUpperCase("pt-BR") + text.slice(1);
     }
 
     function handleClearSearch() {
@@ -1490,7 +1343,6 @@
 
     function clearAllFilters() {
         activeTags.clear();
-        activeExpiryFilters.clear();
         markedOnly = false;
         expiryListOnly = false;
         render();
@@ -1502,12 +1354,12 @@
 
         products = [];
         activeTags.clear();
-        activeExpiryFilters.clear();
         markedOnly = false;
         expiryListOnly = false;
         selectedBarcode = null;
         highlightCollapsed = false;
         saveProducts();
+        syncCategories();
         render();
         showToast("Lista limpa.");
     }
@@ -1703,7 +1555,7 @@
                 .map((item) => ({
                     barcode: item.barcode.trim(),
                     name: typeof item.name === "string" ? item.name.trim() : "",
-                    tags: Array.isArray(item.tags) ? parseTags(item.tags) : [],
+                    tags: Array.isArray(item.tags) ? parseTags(item.tags).slice(0, 1) : [],
                     quantity: clampQuantity(Number(item.quantity)),
                     createdAt: Number(item.createdAt) || Date.now(),
                     updatedAt: Number(item.updatedAt) || Number(item.createdAt) || Date.now(),
@@ -1718,23 +1570,19 @@
 
     function loadCategories(productList) {
         const seen = new Set();
-
-        try {
-            const raw = JSON.parse(localStorage.getItem(CATEGORY_KEY) || "null");
-            if (Array.isArray(raw)) {
-                raw.forEach((item) => {
-                    const tag = normalizeTag(item);
-                    if (tag) seen.add(tag);
-                });
-            }
-        } catch (error) {
-            console.warn("Não foi possível carregar as categorias salvas.", error);
-        }
-
         productList.forEach((product) => {
             product.tags.forEach((tag) => seen.add(tag));
         });
         return Array.from(seen);
+    }
+
+    function syncCategories() {
+        const seen = new Set();
+        products.forEach((product) => {
+            product.tags.forEach((tag) => seen.add(tag));
+        });
+        categories = Array.from(seen);
+        saveCategories();
     }
 
     function saveProducts() {

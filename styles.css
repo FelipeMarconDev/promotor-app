@@ -893,8 +893,9 @@ input:focus {
 .field-hint {
     margin: 0 2px 2px;
     color: var(--muted);
-    font-size: 0.7rem;
-    line-height: 1.4;
+    font-size: 0.68rem;
+    line-height: 1.35;
+    white-space: nowrap;
 }
 
 .button {
@@ -954,107 +955,91 @@ input:focus {
 .form-note {
     margin: 0 2px;
     color: var(--muted);
-    font-size: 0.7rem;
-    line-height: 1.45;
+    font-size: 0.68rem;
+    line-height: 1.35;
+    white-space: nowrap;
 }
 
-.category-manager-block {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding-top: 8px;
-    margin-top: 2px;
-    border-top: 1px solid var(--line);
-}
-
-.category-add-row .button {
-    min-height: 46px;
-    padding: 0 12px;
-    font-size: 0.76rem;
-}
-
-.category-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    max-height: 118px;
-    overflow-y: auto;
-}
-
-.category-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 2px 3px 2px 9px;
-    color: var(--ink-soft);
-    font-size: 0.7rem;
-    font-weight: 700;
-    background: var(--field);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-}
-
-.chip-remove {
-    display: grid;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    color: var(--danger);
-    font-size: 1rem;
-    line-height: 1;
-    background: transparent;
-    border: 0;
-    border-radius: 50%;
-    place-items: center;
-}
-
-.chip-remove:active {
-    background: var(--danger-soft);
-}
-
-.category-manager-empty {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.7rem;
-}
-
-/* Menu popup */
-.menu-panel {
+/* Full-screen menu overlay */
+.menu-dialog {
     position: fixed;
-    bottom: calc(78px + env(safe-area-inset-bottom));
-    left: max(10px, calc(50vw - 230px));
-    z-index: 30;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    margin: 0;
+    color: var(--ink);
+    background: var(--bg);
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.menu-dialog::backdrop {
+    background: var(--bg);
+}
+
+.menu-overlay {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    width: min(280px, calc(100vw - 20px));
-    max-height: calc(100dvh - 150px - env(safe-area-inset-top));
-    padding: 10px;
-    overflow-y: auto;
+    height: 100dvh;
+    background: var(--bg);
+}
+
+.menu-overlay-top {
+    flex: 0 0 auto;
+    padding: calc(8px + env(safe-area-inset-top)) 16px 10px;
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    box-shadow: var(--shadow);
-    animation: menu-in 140ms ease-out;
+    border-bottom: 1px solid var(--line);
 }
 
-:root[data-hand="left"] .menu-panel {
-    right: max(10px, calc(50vw - 230px));
-    left: auto;
-}
-
-@keyframes menu-in {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-}
-
-.menu-head {
+.menu-overlay-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+}
+
+.menu-overlay-link {
+    display: inline-block;
+    margin-top: 2px;
+    color: var(--brand-dark);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.menu-overlay-middle {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 10px 16px;
+    overflow-y: auto;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+}
+
+.menu-overlay-bottom {
+    flex: 0 0 auto;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+    background: var(--bg);
+}
+
+.menu-overlay-bottom h2 {
+    margin-bottom: 8px;
+    font-size: 1rem;
+}
+
+.product-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.product-form .field-label {
+    margin-top: 0;
 }
 
 .brand {
@@ -1098,6 +1083,22 @@ input:focus {
     font-size: 0.66rem;
 }
 
+.brand-large .brand-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+}
+
+.brand-large .brand-mark svg {
+    width: 23px;
+    height: 23px;
+}
+
+.brand-large .brand-copy strong {
+    font-size: 1.08rem;
+    letter-spacing: -0.03em;
+}
+
 .icon-button {
     display: grid;
     flex: 0 0 auto;
@@ -1120,59 +1121,6 @@ input:focus {
     height: 18px;
 }
 
-.menu-section {
-    padding: 8px;
-    background: var(--field);
-    border-radius: 12px;
-}
-
-.menu-label {
-    margin: 0 0 7px;
-    color: var(--muted);
-    font-size: 0.64rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.filter-expiry {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.filter-dot {
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    background: var(--dot-color, var(--pill-caution));
-    border: 0;
-    border-radius: 50%;
-}
-
-.filter-dot.is-caution {
-    --dot-color: var(--pill-caution);
-}
-
-.filter-dot.is-warning {
-    --dot-color: var(--pill-warning);
-}
-
-.filter-dot.is-danger {
-    --dot-color: var(--pill-danger);
-}
-
-.filter-dot.is-expired {
-    --dot-color: var(--pill-expired);
-}
-
-.filter-dot.is-active {
-    box-shadow:
-        0 0 0 2px var(--field),
-        0 0 0 4px var(--dot-color, var(--pill-caution));
-}
-
 .menu-actions {
     display: flex;
     flex-direction: column;
@@ -1184,10 +1132,10 @@ input:focus {
     align-items: center;
     gap: 9px;
     width: 100%;
-    min-height: 42px;
+    min-height: 46px;
     padding: 0 9px;
     color: var(--ink-soft);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 700;
     text-align: left;
     background: transparent;
@@ -1245,6 +1193,7 @@ input:focus {
 
 /* Dialogs */
 body:has(.app-dialog[open]),
+body:has(.menu-dialog[open]),
 body:has(.scan-dialog[open]) {
     overflow: hidden;
 }
@@ -1284,19 +1233,6 @@ body:has(.scan-dialog[open]) {
 
 .dialog-topbar h2 {
     margin: 0;
-}
-
-.dialog-top-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.dialog-menu-button {
-    min-height: 38px;
-    padding: 0 10px;
-    font-size: 0.76rem;
-    border-radius: 11px;
 }
 
 .expiry-product,
