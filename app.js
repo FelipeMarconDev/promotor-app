@@ -5,6 +5,7 @@
     const CATEGORY_KEY = "promoter.categories.v1";
     const THEME_KEY = "promoter.theme.v1";
     const HAND_KEY = "promoter.hand.v1";
+    const DEFAULT_CATEGORY = "ND";
     const MIN_QUANTITY = 0;
     const MAX_QUANTITY = 999;
     const SIZE_PATTERN = /(?:^|\s)(\d+(?:[.,]\d+)?\s?[a-zA-Zµ]+)\.?$/;
@@ -63,6 +64,7 @@
         productName: document.querySelector("#product-name"),
         productCategory: document.querySelector("#product-category"),
         productList: document.querySelector("#product-list"),
+        bottomBar: document.querySelector(".bottom-bar"),
         emptyState: document.querySelector("#empty-state"),
         searchEmpty: document.querySelector("#search-empty"),
         clearSearch: document.querySelector("#clear-search"),
@@ -88,7 +90,6 @@
         themeToggleLabel: document.querySelector("#theme-toggle-label"),
         themeColor: document.querySelector('meta[name="theme-color"]'),
         installButton: document.querySelector("#install-button"),
-        clearFilters: document.querySelector("#clear-filters"),
         clearList: document.querySelector("#clear-list"),
         importButton: document.querySelector("#import-button"),
         exportButton: document.querySelector("#export-button"),
@@ -221,7 +222,16 @@
         elements.openRegisterTriggers.forEach((button) => {
             button.addEventListener("click", openRegisterDialog);
         });
-        elements.registerButton.addEventListener("click", openRegisterDialog);
+        elements.registerButton.addEventListener("click", handleRegisterButtonClick);
+        elements.bottomBar.addEventListener(
+            "click",
+            (event) => {
+                if (!elements.registerDialog.open) return;
+                if (event.target.closest("#register-button")) return;
+                closeRegisterDialog();
+            },
+            true,
+        );
         elements.closeMenu.addEventListener("click", closeRegisterDialog);
         elements.registerDialog.addEventListener("close", () => {
             elements.registerButton.setAttribute("aria-expanded", "false");
@@ -244,7 +254,6 @@
         elements.markedToggle.addEventListener("pointercancel", clearMarkPressTimer);
         elements.markedToggle.addEventListener("pointerleave", clearMarkPressTimer);
         elements.markedToggle.addEventListener("contextmenu", (event) => event.preventDefault());
-        elements.clearFilters.addEventListener("click", clearAllFilters);
         elements.clearList.addEventListener("click", clearList);
         elements.importButton.addEventListener("click", openImportPicker);
         elements.importInput.addEventListener("change", handleImportFile);
@@ -267,8 +276,23 @@
         elements.editDialog.addEventListener("close", () => {
             pendingEditBarcode = null;
         });
+        document.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape" || !elements.registerDialog.open) return;
+            if (elements.scanDialog.open || elements.expiryDialog.open || elements.editDialog.open) {
+                return;
+            }
+            closeRegisterDialog();
+        });
         window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
         window.addEventListener("appinstalled", handleAppInstalled);
+    }
+
+    function handleRegisterButtonClick() {
+        if (elements.registerDialog.open) {
+            closeRegisterDialog();
+            return;
+        }
+        openRegisterDialog();
     }
 
     function capitalizeCategoryInput(event) {
@@ -276,7 +300,7 @@
     }
 
     function openRegisterDialog() {
-        if (!elements.registerDialog.open) elements.registerDialog.showModal();
+        if (!elements.registerDialog.open) elements.registerDialog.show();
         elements.registerButton.setAttribute("aria-expanded", "true");
         elements.barcode.focus({ preventScroll: true });
     }
@@ -294,7 +318,6 @@
         const barcode = elements.barcode.value.trim();
         const name = elements.productName.value.trim();
         const category = normalizeCategory(elements.productCategory.value);
-        const tags = category ? [category] : [];
 
         if (!barcode) {
             elements.barcode.setCustomValidity("Informe o código de barras.");
@@ -307,7 +330,7 @@
 
         if (existing) {
             if (name) existing.name = name;
-            if (tags.length > 0) existing.tags = tags;
+            if (category) existing.tags = [category];
             existing.updatedAt = Date.now();
             saveProducts();
             showToast(`"${existing.name || barcode}" já está na lista.`);
@@ -315,7 +338,7 @@
             products.unshift({
                 barcode,
                 name,
-                tags,
+                tags: [category || DEFAULT_CATEGORY],
                 quantity: MIN_QUANTITY,
                 createdAt: Date.now(),
                 updatedAt: Date.now(),
@@ -431,11 +454,6 @@
         elements.exportButton.disabled = !hasProducts;
 
         if (!elements.productList.hidden) elements.productList.scrollTop = previousScroll;
-
-        elements.clearFilters.disabled =
-            activeTags.size === 0 &&
-            !markedOnly &&
-            !expiryListOnly;
     }
 
     function createProductItem(group) {
@@ -1149,8 +1167,9 @@
         if (!button) return;
         const tag = button.dataset.category;
         if (activeTags.has(tag)) {
-            activeTags.delete(tag);
+            activeTags.clear();
         } else {
+            activeTags.clear();
             activeTags.add(tag);
         }
         render();
@@ -1304,7 +1323,7 @@
 
         product.name = elements.editName.value.trim().slice(0, 120);
         const category = normalizeCategory(elements.editCategory.value);
-        product.tags = category ? [category] : [];
+        product.tags = [category || DEFAULT_CATEGORY];
         product.updatedAt = Date.now();
         saveProducts();
         syncCategories();
@@ -1334,7 +1353,13 @@
             .slice(0, 40)
             .toLocaleLowerCase("pt-BR");
         if (!text) return "";
+        if (text === "nd") return DEFAULT_CATEGORY;
         return text.charAt(0).toLocaleUpperCase("pt-BR") + text.slice(1);
+    }
+
+    function normalizeProductTags(value) {
+        const tags = Array.isArray(value) ? parseTags(value).slice(0, 1) : [];
+        return tags.length > 0 ? tags : [DEFAULT_CATEGORY];
     }
 
     function handleClearSearch() {
@@ -1414,7 +1439,7 @@
             imported.push({
                 barcode,
                 name,
-                tags: [],
+                tags: [DEFAULT_CATEGORY],
                 quantity: MIN_QUANTITY,
                 createdAt: now,
                 updatedAt: now,
@@ -1440,6 +1465,7 @@
             return;
         }
 
+        syncCategories();
         render();
         const skippedText =
             skipped > 0
@@ -1555,7 +1581,7 @@
                 .map((item) => ({
                     barcode: item.barcode.trim(),
                     name: typeof item.name === "string" ? item.name.trim() : "",
-                    tags: Array.isArray(item.tags) ? parseTags(item.tags).slice(0, 1) : [],
+                    tags: normalizeProductTags(item.tags),
                     quantity: clampQuantity(Number(item.quantity)),
                     createdAt: Number(item.createdAt) || Date.now(),
                     updatedAt: Number(item.updatedAt) || Number(item.createdAt) || Date.now(),
