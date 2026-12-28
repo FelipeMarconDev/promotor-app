@@ -74,7 +74,6 @@
         highlightMeta: document.querySelector("#highlight-meta"),
         highlightBarcode: document.querySelector("#highlight-barcode"),
         highlightActions: document.querySelector("#highlight-actions"),
-        highlightMarkButton: document.querySelector("#highlight-mark-button"),
         categoryList: document.querySelector("#category-list"),
         variantStrip: document.querySelector("#variant-strip"),
         variantList: document.querySelector("#variant-list"),
@@ -870,9 +869,6 @@
         code.className = "highlight-code";
         renderBarcodeText(code, product.barcode);
         elements.highlightBarcode.append(code);
-
-        elements.highlightMarkButton.setAttribute("aria-pressed", String(Boolean(product.marked)));
-        elements.highlightMarkButton.classList.toggle("is-active", Boolean(product.marked));
     }
 
     function handleHighlightClick(event) {
@@ -897,12 +893,6 @@
                 break;
             case "expiry":
                 openExpiryPicker(product.barcode);
-                break;
-            case "mark":
-                product.marked = !product.marked;
-                saveProducts();
-                render();
-                showToast(product.marked ? "Produto marcado." : "Marcação removida.");
                 break;
         }
     }
@@ -1083,14 +1073,17 @@
             const button = document.createElement("button");
             button.type = "button";
             button.className = "variant-button";
+            const isSelected = variant.barcode === product.barcode;
             button.dataset.variantBarcode = variant.barcode;
-            button.setAttribute("aria-pressed", String(variant.barcode === product.barcode));
+            button.setAttribute("aria-pressed", String(isSelected));
             button.setAttribute(
                 "aria-label",
-                `${variant.name || variant.barcode}${variant.marked ? " (marcado)" : ""}`,
+                isSelected
+                    ? `${variant.name || variant.barcode}. Toque novamente para ${variant.marked ? "desmarcar" : "marcar"}.`
+                    : `${variant.name || variant.barcode}. Selecionar${variant.marked ? " (marcado)" : ""}.`,
             );
             button.title = variant.name || variant.barcode;
-            if (variant.barcode === product.barcode) button.classList.add("is-active");
+            if (isSelected) button.classList.add("is-active");
             if (variant.marked) button.classList.add("is-marked");
 
             const kind = document.createElement("span");
@@ -1102,16 +1095,6 @@
             size.textContent = parsed.size || "—";
 
             button.append(kind, size);
-
-            if (variant.marked) {
-                const mark = document.createElement("span");
-                mark.className = "product-mark";
-                mark.setAttribute("aria-label", "Item marcado");
-                mark.innerHTML =
-                    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg>';
-                button.append(mark);
-            }
-
             elements.variantList.append(button);
         });
     }
@@ -1119,7 +1102,19 @@
     function handleVariantClick(event) {
         const button = event.target.closest("[data-variant-barcode]");
         if (!button) return;
-        selectProduct(button.dataset.variantBarcode);
+        const barcode = button.dataset.variantBarcode;
+
+        if (barcode === selectedBarcode) {
+            const product = products.find((entry) => entry.barcode === barcode);
+            if (!product) return;
+            product.marked = !product.marked;
+            saveProducts();
+            render();
+            showToast(product.marked ? "Produto marcado." : "Marcação removida.");
+            return;
+        }
+
+        selectProduct(barcode);
     }
 
     function renderCategorySidebar() {
