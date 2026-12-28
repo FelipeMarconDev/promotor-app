@@ -42,6 +42,9 @@
     --pill-info: #2563eb;
     --variant-marked-bg: #d8ccb0;
     --variant-marked-active-bg: #d0c29d;
+    --badge-expiry-bg: #dc2626;
+    --badge-expiry-ink: #ffffff;
+    --badge-expiry-border: #7f1d1d;
     --radius: 20px;
     --sidebar-w: clamp(50px, 13vw, 68px);
 }
@@ -90,6 +93,9 @@
     --pill-info: #60a5fa;
     --variant-marked-bg: #2e2819;
     --variant-marked-active-bg: #3d3420;
+    --badge-expiry-bg: #dc2626;
+    --badge-expiry-ink: #ffffff;
+    --badge-expiry-border: #450a0a;
 }
 
 *,
@@ -735,7 +741,7 @@ h2 {
     text-underline-offset: 3px;
 }
 
-/* Bottom bar: Menu, Cadastrar, arrow-down, Marcado overlapping sidebar */
+/* Bottom bar: Cadastrar, collapse, Validade, Marcado */
 .bottom-bar {
     position: relative;
     z-index: 20;
@@ -753,19 +759,8 @@ h2 {
     flex-direction: row-reverse;
 }
 
-.bar-group {
-    display: flex;
-    flex: 1 1 0;
-    align-items: stretch;
-    gap: 4px;
-    min-width: 0;
-}
-
-:root[data-hand="left"] .bar-group {
-    flex-direction: row-reverse;
-}
-
 .bar-button {
+    position: relative;
     flex: 1 1 0;
     display: flex;
     flex-direction: column;
@@ -773,7 +768,7 @@ h2 {
     justify-content: center;
     gap: 2px;
     min-width: 0;
-    min-height: 52px;
+    min-height: 56px;
     padding: 4px 2px;
     color: var(--muted);
     font-size: 0.66rem;
@@ -788,15 +783,9 @@ h2 {
     height: 21px;
 }
 
-.bar-button.collapse-button {
-    flex: 0 0 48px;
-    min-height: 56px;
-    color: var(--ink-soft);
-}
-
-.collapse-button svg {
-    width: 28px;
-    height: 28px;
+.bar-button.collapse-button svg {
+    width: 24px;
+    height: 24px;
 }
 
 .collapse-trail {
@@ -832,25 +821,31 @@ h2 {
     background: var(--brand-soft);
 }
 
-.bar-button.mark-toggle {
-    flex: 0 0 var(--sidebar-w);
-    width: var(--sidebar-w);
-    min-height: 68px;
-    margin-top: -14px;
-    padding: 8px 1px 4px;
-    font-size: 0.58rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 14px 14px 8px 8px;
-    box-shadow: var(--shadow);
-    touch-action: manipulation;
-    z-index: 2;
+.bar-badge {
+    position: absolute;
+    top: 7px;
+    left: calc(50% + 8px);
+    display: grid;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    white-space: nowrap;
+    border-radius: 999px;
+    place-items: center;
 }
 
-.bar-button.mark-toggle[aria-pressed="true"] {
+.bar-badge-marked {
     color: #3b2500;
     background: var(--accent);
-    border-color: transparent;
+    border: 2px solid var(--surface);
+}
+
+.bar-badge-expiry {
+    color: var(--badge-expiry-ink);
+    background: var(--badge-expiry-bg);
+    border: 2px solid var(--badge-expiry-border);
 }
 
 /* Shared form controls */
@@ -1289,6 +1284,19 @@ body:has(.scan-dialog[open]) {
 
 .dialog-topbar h2 {
     margin: 0;
+}
+
+.dialog-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dialog-menu-button {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 0.76rem;
+    border-radius: 11px;
 }
 
 .expiry-product,

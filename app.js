@@ -77,16 +77,18 @@
         categoryList: document.querySelector("#category-list"),
         variantStrip: document.querySelector("#variant-strip"),
         variantList: document.querySelector("#variant-list"),
-        menuButton: document.querySelector("#menu-button"),
         menuPanel: document.querySelector("#menu-panel"),
         closeMenu: document.querySelector("#close-menu"),
         registerButton: document.querySelector("#register-button"),
         openRegisterTriggers: document.querySelectorAll("[data-open-register]"),
         registerDialog: document.querySelector("#register-dialog"),
+        registerMenuButton: document.querySelector("#register-menu-button"),
         closeRegister: document.querySelector("#close-register"),
         collapseHighlight: document.querySelector("#collapse-highlight"),
         expiryListToggle: document.querySelector("#expiry-list-toggle"),
+        expiryBadge: document.querySelector("#expiry-badge"),
         markedToggle: document.querySelector("#marked-toggle"),
+        markedBadge: document.querySelector("#marked-badge"),
         handToggle: document.querySelector("#hand-toggle"),
         themeToggle: document.querySelector("#theme-toggle"),
         themeToggleLabel: document.querySelector("#theme-toggle-label"),
@@ -239,7 +241,7 @@
         elements.clearSearch.addEventListener("click", handleClearSearch);
         elements.categoryList.addEventListener("click", handleCategoryClick);
         elements.variantList.addEventListener("click", handleVariantClick);
-        elements.menuButton.addEventListener("click", toggleMenu);
+        elements.registerMenuButton.addEventListener("click", toggleMenu);
         elements.closeMenu.addEventListener("click", closeMenu);
         elements.expiryListToggle.addEventListener("click", toggleExpiryList);
         elements.markedToggle.addEventListener("click", handleMarkedToggleClick);
@@ -281,19 +283,23 @@
         });
         document.addEventListener("pointerdown", handleDocumentPointerDown);
         document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && !elements.menuPanel.hidden) closeMenu();
+            if (event.key !== "Escape" || elements.menuPanel.hidden) return;
+            event.preventDefault();
+            closeMenu();
         });
         window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
         window.addEventListener("appinstalled", handleAppInstalled);
     }
 
     function openRegisterDialog() {
+        if (!elements.menuPanel.hidden) closeMenu();
         if (!elements.registerDialog.open) elements.registerDialog.showModal();
         renderCategoryManager();
         elements.barcode.focus({ preventScroll: true });
     }
 
     function closeRegisterDialog() {
+        if (!elements.menuPanel.hidden) closeMenu();
         if (elements.registerDialog.open) elements.registerDialog.close();
     }
 
@@ -400,6 +406,7 @@
         renderCategorySidebar();
         renderCategoryManager();
         renderMenuFilters();
+        updateListBadges();
         updateMarkedToggle();
         updateExpiryListToggle();
     }
@@ -408,7 +415,7 @@
         return markedOnly || expiryListOnly;
     }
 
-    function getFilteredProducts() {
+    function getBaseFilteredProducts() {
         return products.filter((product) => {
             if (activeTags.size > 0 && !product.tags.some((tag) => activeTags.has(tag))) return false;
             if (activeExpiryFilters.size > 0) {
@@ -416,10 +423,33 @@
                     return false;
                 }
             }
-            if (expiryListOnly && !product.expiresAt) return false;
-            if (markedOnly && !product.marked) return false;
             return true;
         });
+    }
+
+    function getFilteredProducts() {
+        const baseProducts = getBaseFilteredProducts();
+        if (expiryListOnly) return baseProducts.filter((product) => Boolean(product.expiresAt));
+        if (markedOnly) return baseProducts.filter((product) => Boolean(product.marked));
+        return baseProducts;
+    }
+
+    function isExpiringSoon(product) {
+        if (!product.expiresAt) return false;
+        return getExpiryStatus(product.expiresAt) !== "info";
+    }
+
+    function updateListBadges() {
+        const baseProducts = getBaseFilteredProducts();
+        const markedCount = baseProducts.filter((product) => product.marked).length;
+        const expiryCount = baseProducts.filter(isExpiringSoon).length;
+        updateBadge(elements.markedBadge, markedCount);
+        updateBadge(elements.expiryBadge, expiryCount);
+    }
+
+    function updateBadge(element, count) {
+        element.hidden = count === 0;
+        element.textContent = count > 999 ? "999+" : String(count);
     }
 
     function renderList() {
@@ -929,6 +959,7 @@
 
         lastMarkedToggleClick = now;
         markedOnly = !markedOnly;
+        if (markedOnly) expiryListOnly = false;
         render();
     }
 
@@ -955,6 +986,7 @@
 
     function toggleExpiryList() {
         expiryListOnly = !expiryListOnly;
+        if (expiryListOnly) markedOnly = false;
         render();
     }
 
@@ -1399,7 +1431,7 @@
         if (elements.menuPanel.hidden) {
             renderMenuFilters();
             elements.menuPanel.hidden = false;
-            elements.menuButton.setAttribute("aria-expanded", "true");
+            elements.registerMenuButton.setAttribute("aria-expanded", "true");
         } else {
             closeMenu();
         }
@@ -1407,13 +1439,13 @@
 
     function closeMenu() {
         elements.menuPanel.hidden = true;
-        elements.menuButton.setAttribute("aria-expanded", "false");
+        elements.registerMenuButton.setAttribute("aria-expanded", "false");
     }
 
     function handleDocumentPointerDown(event) {
         if (elements.menuPanel.hidden) return;
         if (elements.menuPanel.contains(event.target)) return;
-        if (elements.menuButton.contains(event.target)) return;
+        if (elements.registerMenuButton.contains(event.target)) return;
         closeMenu();
     }
 

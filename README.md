@@ -13,7 +13,7 @@ Abra `http://localhost:8080` no navegador. Não abra o `index.html` diretamente:
 ## Instalar no Android
 
 1. Abra o endereço no Chrome.
-2. Toque em **Instalar app** dentro do menu (ou use o menu do navegador).
+2. Abra **Cadastrar** e toque em **Menu** → **Instalar app** (ou use o menu do navegador).
 3. Depois da primeira visita, o app continua abrindo sem conexão.
 
 ## Dados
@@ -30,11 +30,11 @@ A lista é exibida de baixo para cima e a ordem é personalizada arrastando cada
 - **Meio:** lista filtrada de produtos agrupados pelo nome base (sem tipo/volume), de baixo para cima. Cada item tem uma alça de arrastar para reordenar a lista; a ordem é persistida. A data de validade só aparece nas linhas da lista no modo **Validade** e no card do item selecionado.
 - **Direita (10–15% da largura):** categorias definidas no cadastro, empilhadas de baixo para cima e ordenadas da mais comum para a menos comum; cada botão mostra a primeira letra maiúscula (ou o próximo prefixo quando houver repetição) e o nome completo fica no `title`. Tocar em uma categoria filtra a lista. No modo canhoto, a barra lateral e a barra inferior são espelhadas para a esquerda.
 - **Faixa de variantes:** o nome é separado em nome base + tipo de embalagem (`Long Neck`, `Lata`, `Garrafa` etc., por lista de recipientes conhecidos) + peso/volume final (`269ml`, `500ml`, `1,5L` etc.). Ao selecionar um item, a faixa desliza entre a lista e a barra inferior com itens altos em grade de 3 por linha, preenchendo da direita para a esquerda e de baixo para cima; a 4ª variante aparece na linha de cima, à direita. Cada item mostra o tipo em maiúsculas/apagado e o volume maior abaixo. Tocar numa variante a seleciona; tocar de novo na variante já selecionada marca ou desmarca o produto. Variantes marcadas continuam destacadas com borda amarela e fundo azul-amarelado mesmo quando outra variante está selecionada; a variante ativa marcada ganha um contorno extra. O marcador de item marcado também aparece no nome base na lista principal e nas listas de validade e marcados.
-- **Barra inferior:** **Menu** (pop-up com validade, modo canhoto, tema, instalar, importar/exportar CSV, limpar filtros e limpar lista), **Cadastrar** (pop-up), botão central com triângulo para baixo e rastros (recolhe o card superior), **Validade** (lista apenas itens com validade definida, ordenados da validade mais próxima para a mais distante, pelo nome completo) e **Marcado** (mostra apenas itens marcados pelo nome completo, sobrepondo a lateral; segurar ou tocar duas vezes desmarca todos os itens). Nos modos **Validade** e **Marcado**, a faixa de variantes não aparece e itens com o mesmo nome base não são agrupados.
+- **Barra inferior:** quatro botões de mesma largura e aparência: **Cadastrar** (pop-up, com acesso ao **Menu** de validade, modo canhoto, tema, instalar, importar/exportar CSV, limpar filtros e limpar lista), botão central com triângulo para baixo e rastros (recolhe o card superior), **Validades** (lista todos os itens com validade definida, ordenados da validade mais próxima para a mais distante, pelo nome completo) e **Marcados** (mostra apenas itens marcados pelo nome completo; segurar ou tocar duas vezes desmarca todos os itens). Cada uma dessas abas mostra um contador de itens: amarelo em **Marcados** e branco sobre vermelho com borda escura em **Validades**. **Validades** e **Marcados** são exclusivos: tocar novamente no modo ativo volta à lista padrão, e ativar um troca o outro. Nos modos **Validades** e **Marcados**, a faixa de variantes não aparece e itens com o mesmo nome base não são agrupados.
 
 ## Filtros
 
-As categorias selecionadas na lateral combinam com os quatro filtros de validade do menu (amarelo 14–30 dias, laranja 7–13, vermelho até 6 e vinho vencidos), com o botão **Marcado** e com o botão **Validade**. Os filtros de categoria e os pontos de validade combinam entre si com OU; os modos marcado e validade combinam com E. A interface não tem barra de busca nem contador de itens; a lista mostra apenas os produtos filtrados.
+As categorias selecionadas na lateral combinam com os quatro filtros de validade do menu (amarelo 14–30 dias, laranja 7–13, vermelho até 6 e vinho vencidos), com o botão **Marcados** ou com o botão **Validades**. Os filtros de categoria e os pontos de validade combinam entre si com OU; o modo de listagem ativo combina com eles com E. Os modos **Marcados** e **Validades** não se acumulam: são exclusivos entre si. Os contadores das abas refletem os itens que apareceriam em cada lista com os filtros ativos; o contador de **Validades** considera apenas vencidos e itens com validade em até 30 dias, embora a lista mostre todas as validades definidas. A interface não tem barra de busca nem contador de itens na lista; a lista mostra apenas os produtos filtrados.
 
 ## Código de barras
 
@@ -42,11 +42,11 @@ Itens com um código EAN-13 válido (13 dígitos com dígito verificador correto
 
 ## Importar e exportar
 
-No menu, **Importar CSV** e **Exportar CSV** trocam a lista em formato CSV com as colunas `product,barcode`. A importação adiciona apenas os códigos que ainda não estão na lista, com 0 unidades; os códigos já cadastrados são ignorados. As categorias e marcações não entram no CSV. A exportação gera o arquivo `promotor-lista.csv` para a pasta de downloads do navegador.
+No **Menu** dentro de **Cadastrar**, **Importar CSV** e **Exportar CSV** trocam a lista em formato CSV com as colunas `product,barcode`. A importação adiciona apenas os códigos que ainda não estão na lista, com 0 unidades; os códigos já cadastrados são ignorados. As categorias e marcações não entram no CSV. A exportação gera o arquivo `promotor-lista.csv` para a pasta de downloads do navegador.
 
 ## Estrutura
 
-- `index.html` — shell da lista, card superior, lateral, barra inferior, menu, cadastro e diálogos.
+- `index.html` — shell da lista, card superior, lateral, barra inferior, cadastro (com pop-up do menu) e diálogos.
 - `styles.css` — estilos mobile-first, temas claro/escuro e modo canhoto.
 - `app.js` — estado local, persistência, categorias, marcação, variantes, leitura de código, código de barras EAN-13 e instalação.
 - `sw.js` — cache offline.
