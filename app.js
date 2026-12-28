@@ -1085,9 +1085,13 @@
             button.className = "variant-button";
             button.dataset.variantBarcode = variant.barcode;
             button.setAttribute("aria-pressed", String(variant.barcode === product.barcode));
-            button.setAttribute("aria-label", variant.name || variant.barcode);
+            button.setAttribute(
+                "aria-label",
+                `${variant.name || variant.barcode}${variant.marked ? " (marcado)" : ""}`,
+            );
             button.title = variant.name || variant.barcode;
             if (variant.barcode === product.barcode) button.classList.add("is-active");
+            if (variant.marked) button.classList.add("is-marked");
 
             const kind = document.createElement("span");
             kind.className = "variant-kind";
@@ -1098,6 +1102,16 @@
             size.textContent = parsed.size || "—";
 
             button.append(kind, size);
+
+            if (variant.marked) {
+                const mark = document.createElement("span");
+                mark.className = "product-mark";
+                mark.setAttribute("aria-label", "Item marcado");
+                mark.innerHTML =
+                    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg>';
+                button.append(mark);
+            }
+
             elements.variantList.append(button);
         });
     }
