@@ -605,8 +605,8 @@ h2 {
 }
 
 .sidebar-circle.prohibited-button {
-    color: var(--ink-soft);
-    border: 2px solid var(--ink-soft);
+    color: var(--brand);
+    border: 1px solid var(--brand);
 }
 
 .sidebar-circle.prohibited-button svg {
