@@ -139,6 +139,7 @@
     let pendingExpiryBarcode = null;
     let pendingEditBarcode = null;
     let selectedBarcode = null;
+    let highlightCollapsed = false;
     let revealSelectedPending = false;
     let markedOnly = false;
     let expiryListOnly = false;
@@ -357,6 +358,7 @@
 
         syncCategories();
         selectedBarcode = barcode;
+        highlightCollapsed = false;
         elements.form.reset();
         closeRegisterDialog();
         render();
@@ -418,15 +420,9 @@
         return getExpiryStatus(product.expiresAt) !== "info";
     }
 
-    function getBadgeBaseProducts() {
-        if (expiryListOnly || markedOnly) return products;
-        return getBaseFilteredProducts();
-    }
-
     function updateListBadges() {
-        const baseProducts = getBadgeBaseProducts();
-        const markedCount = baseProducts.filter((product) => product.marked).length;
-        const expiryCount = baseProducts.filter(isExpiringSoon).length;
+        const markedCount = products.filter((product) => product.marked).length;
+        const expiryCount = products.filter(isExpiringSoon).length;
         updateBadge(elements.listBadge, products.length);
         updateBadge(elements.markedBadge, markedCount);
         updateBadge(elements.expiryBadge, expiryCount);
@@ -822,6 +818,7 @@
     function selectProduct(barcode) {
         if (!barcode) return;
         selectedBarcode = barcode;
+        highlightCollapsed = false;
         revealSelectedPending = true;
         render();
     }
@@ -833,7 +830,7 @@
 
     function renderHighlight() {
         const product = getSelectedProduct();
-        const show = Boolean(product);
+        const show = Boolean(product) && !highlightCollapsed;
         elements.highlightCard.hidden = !show;
         if (!product) {
             elements.highlightCard.classList.remove("is-marked");
@@ -879,6 +876,7 @@
                 if (window.confirm(`Remover "${product.name || product.barcode}" da lista?`)) {
                     products = products.filter((entry) => entry.barcode !== product.barcode);
                     selectedBarcode = null;
+                    highlightCollapsed = false;
                     saveProducts();
                     syncCategories();
                     render();
@@ -897,6 +895,7 @@
     function handleMarkedToggleClick() {
         markedOnly = !markedOnly;
         if (markedOnly) expiryListOnly = false;
+        highlightCollapsed = false;
         render();
     }
 
@@ -917,9 +916,15 @@
     }
 
     function showDefaultList() {
-        if (!markedOnly && !expiryListOnly) return;
-        markedOnly = false;
-        expiryListOnly = false;
+        if (markedOnly || expiryListOnly) {
+            markedOnly = false;
+            expiryListOnly = false;
+            highlightCollapsed = false;
+            render();
+            return;
+        }
+        if (!getSelectedProduct()) return;
+        highlightCollapsed = true;
         render();
     }
 
@@ -937,6 +942,7 @@
     function toggleExpiryList() {
         expiryListOnly = !expiryListOnly;
         if (expiryListOnly) markedOnly = false;
+        highlightCollapsed = false;
         render();
     }
 
@@ -1034,11 +1040,12 @@
 
     function renderVariants() {
         const product = getSelectedProduct();
-        const variants = product ? getProductVariants(product) : [];
+        const variants = product && !highlightCollapsed ? getProductVariants(product) : [];
         const parsedSelected = product ? parseProductName(product.name) : null;
         const hasDescriptor = Boolean(parsedSelected && (parsedSelected.container || parsedSelected.size));
         const show =
             Boolean(product) &&
+            !highlightCollapsed &&
             !isFlatListingMode() &&
             variants.length > 0 &&
             (variants.length > 1 || hasDescriptor);
@@ -1604,6 +1611,7 @@
         }
         markedOnly = false;
         expiryListOnly = false;
+        highlightCollapsed = false;
         activeExpiryStatuses.clear();
         render();
     }
@@ -1618,6 +1626,7 @@
         markedOnly = false;
         expiryListOnly = false;
         selectedBarcode = null;
+        highlightCollapsed = false;
         saveProducts();
         syncCategories();
         render();
