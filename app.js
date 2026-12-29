@@ -8,6 +8,16 @@
     const DEFAULT_CATEGORY = "Não Definido";
     const MIN_QUANTITY = 0;
     const MAX_QUANTITY = 999;
+    const EXPIRY_STATUS_FILTERS = [
+        { status: "expired", label: "Vencidos" },
+        { status: "danger", label: "Vence em até 6 dias" },
+        { status: "warning", label: "Vence em 7 a 13 dias" },
+        { status: "caution", label: "Vence em 14 a 30 dias" },
+        { status: "info", label: "Vence em mais de 30 dias" },
+    ];
+    const COPY_ICON =
+        '<rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />';
+    const PROHIBITED_ICON = '<path d="M2 2 22 22" />';
     const SIZE_PATTERN = /(?:^|\s)(\d+(?:[.,]\d+)?\s?[a-zA-Zµ]+)\.?$/;
     const CONTAINER_VARIANTS = [
         "garrafa de vidro",
@@ -74,6 +84,7 @@
         highlightMeta: document.querySelector("#highlight-meta"),
         highlightBarcode: document.querySelector("#highlight-barcode"),
         highlightActions: document.querySelector("#highlight-actions"),
+        categorySidebar: document.querySelector("#category-sidebar"),
         categoryList: document.querySelector("#category-list"),
         variantStrip: document.querySelector("#variant-strip"),
         variantList: document.querySelector("#variant-list"),
@@ -131,13 +142,11 @@
     let markedOnly = false;
     let expiryListOnly = false;
     const activeTags = new Set();
+    const activeExpiryStatuses = new Set();
     let scanStream = null;
     let scanTimer = null;
     let scanDetector = null;
     let scanBusy = false;
-    let markPressTimer = null;
-    let markLongPressTriggered = false;
-    let lastMarkedToggleClick = 0;
 
     init();
 
@@ -246,15 +255,10 @@
         window.addEventListener("pointerup", handleListPointerUp);
         window.addEventListener("pointercancel", handleListPointerCancel);
         elements.clearSearch.addEventListener("click", handleClearSearch);
-        elements.categoryList.addEventListener("click", handleCategoryClick);
+        elements.categoryList.addEventListener("click", handleSidebarClick);
         elements.variantList.addEventListener("click", handleVariantClick);
         elements.expiryListToggle.addEventListener("click", toggleExpiryList);
         elements.markedToggle.addEventListener("click", handleMarkedToggleClick);
-        elements.markedToggle.addEventListener("pointerdown", handleMarkedPointerDown);
-        elements.markedToggle.addEventListener("pointerup", clearMarkPressTimer);
-        elements.markedToggle.addEventListener("pointercancel", clearMarkPressTimer);
-        elements.markedToggle.addEventListener("pointerleave", clearMarkPressTimer);
-        elements.markedToggle.addEventListener("contextmenu", (event) => event.preventDefault());
         elements.clearList.addEventListener("click", clearList);
         elements.importButton.addEventListener("click", openImportPicker);
         elements.importInput.addEventListener("change", handleImportFile);
@@ -384,15 +388,28 @@
     }
 
     function getBaseFilteredProducts() {
+        if (expiryListOnly) return products.filter((product) => Boolean(product.expiresAt));
+        if (markedOnly) return products.filter((product) => Boolean(product.marked));
         if (activeTags.size === 0) return [];
         return products.filter((product) => product.tags.some((tag) => activeTags.has(tag)));
     }
 
     function getFilteredProducts() {
         const baseProducts = getBaseFilteredProducts();
-        if (expiryListOnly) return baseProducts.filter((product) => Boolean(product.expiresAt));
-        if (markedOnly) return baseProducts.filter((product) => Boolean(product.marked));
-        return baseProducts;
+        if (!expiryListOnly) return baseProducts;
+
+        const filtered =
+            activeExpiryStatuses.size > 0
+                ? baseProducts.filter((product) =>
+                    activeExpiryStatuses.has(getExpiryStatus(product.expiresAt)),
+                  )
+                : baseProducts;
+
+        return filtered.sort((first, second) => {
+            if (!first.expiresAt) return 1;
+            if (!second.expiresAt) return -1;
+            return first.expiresAt.localeCompare(second.expiresAt);
+        });
     }
 
     function isExpiringSoon(product) {
@@ -400,8 +417,13 @@
         return getExpiryStatus(product.expiresAt) !== "info";
     }
 
+    function getBadgeBaseProducts() {
+        if (expiryListOnly || markedOnly) return products;
+        return getBaseFilteredProducts();
+    }
+
     function updateListBadges() {
-        const baseProducts = getBaseFilteredProducts();
+        const baseProducts = getBadgeBaseProducts();
         const markedCount = baseProducts.filter((product) => product.marked).length;
         const expiryCount = baseProducts.filter(isExpiringSoon).length;
         updateBadge(elements.listBadge, products.length);
@@ -417,14 +439,6 @@
     function renderList() {
         const hasProducts = products.length > 0;
         const visibleProducts = getFilteredProducts();
-
-        if (expiryListOnly) {
-            visibleProducts.sort((first, second) => {
-                if (!first.expiresAt) return 1;
-                if (!second.expiresAt) return -1;
-                return first.expiresAt.localeCompare(second.expiresAt);
-            });
-        }
 
         if (selectedBarcode && !visibleProducts.some((product) => product.barcode === selectedBarcode)) {
             selectedBarcode = null;
@@ -879,37 +893,7 @@
         }
     }
 
-    function handleMarkedPointerDown(event) {
-        if (event.button !== undefined && event.button !== 0) return;
-        markLongPressTriggered = false;
-        clearMarkPressTimer();
-        markPressTimer = window.setTimeout(() => {
-            markPressTimer = null;
-            markLongPressTriggered = true;
-            unmarkAllMarked();
-        }, 550);
-    }
-
-    function clearMarkPressTimer() {
-        if (markPressTimer === null) return;
-        window.clearTimeout(markPressTimer);
-        markPressTimer = null;
-    }
-
     function handleMarkedToggleClick() {
-        if (markLongPressTriggered) {
-            markLongPressTriggered = false;
-            return;
-        }
-
-        const now = Date.now();
-        if (now - lastMarkedToggleClick < 350) {
-            lastMarkedToggleClick = 0;
-            unmarkAllMarked();
-            return;
-        }
-
-        lastMarkedToggleClick = now;
         markedOnly = !markedOnly;
         if (markedOnly) expiryListOnly = false;
         render();
@@ -1140,9 +1124,63 @@
     }
 
     function renderCategorySidebar() {
-        const tags = getSortedCategoryTags();
-
         elements.categoryList.replaceChildren();
+
+        if (expiryListOnly) {
+            elements.categorySidebar.setAttribute("aria-label", "Filtros de validade");
+            elements.categoryList.append(
+                createSidebarIconButton(
+                    "prohibited-button",
+                    "clear-expiry",
+                    "Mostrar todos os itens com validade",
+                    PROHIBITED_ICON,
+                ),
+            );
+            EXPIRY_STATUS_FILTERS.forEach(({ status, label }) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = `sidebar-circle expiry-status-button is-${status}`;
+                button.dataset.expiryStatus = status;
+                button.title = label;
+                button.setAttribute("aria-label", label);
+                button.setAttribute("aria-pressed", String(activeExpiryStatuses.has(status)));
+                if (activeExpiryStatuses.has(status)) button.classList.add("is-active");
+                elements.categoryList.append(button);
+            });
+            elements.categoryList.append(
+                createSidebarIconButton(
+                    "copy-button",
+                    "copy-expiry",
+                    "Copiar lista de validades",
+                    COPY_ICON,
+                ),
+            );
+            return;
+        }
+
+        if (markedOnly) {
+            elements.categorySidebar.setAttribute("aria-label", "Ações de itens marcados");
+            elements.categoryList.append(
+                createSidebarIconButton(
+                    "prohibited-button",
+                    "unmark-all",
+                    "Desmarcar todos os itens",
+                    PROHIBITED_ICON,
+                ),
+            );
+            elements.categoryList.append(
+                createSidebarIconButton(
+                    "copy-button",
+                    "copy-marked",
+                    "Copiar lista de marcados",
+                    COPY_ICON,
+                ),
+            );
+            return;
+        }
+
+        elements.categorySidebar.setAttribute("aria-label", "Categorias");
+        const tags = getSortedCategoryTags();
 
         if (tags.length === 0) {
             const empty = document.createElement("p");
@@ -1168,6 +1206,17 @@
             if (activeTags.has(tag)) button.classList.add("is-active");
             elements.categoryList.append(button);
         });
+    }
+
+    function createSidebarIconButton(modifierClass, action, label, icon) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `sidebar-circle ${modifierClass}`;
+        button.dataset.sidebarAction = action;
+        button.title = label;
+        button.setAttribute("aria-label", label);
+        button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`;
+        return button;
     }
 
     function getCategoryLabel(tag, usedLabels) {
@@ -1226,13 +1275,125 @@
         return candidates;
     }
 
-    function handleCategoryClick(event) {
-        const button = event.target.closest("[data-category]");
+    function handleSidebarClick(event) {
+        const button = event.target.closest("button");
         if (!button) return;
+
+        const expiryStatus = button.dataset.expiryStatus;
+        if (expiryStatus) {
+            if (activeExpiryStatuses.has(expiryStatus)) {
+                activeExpiryStatuses.delete(expiryStatus);
+            } else {
+                activeExpiryStatuses.add(expiryStatus);
+            }
+            render();
+            return;
+        }
+
+        const action = button.dataset.sidebarAction;
+        if (action === "clear-expiry") {
+            activeExpiryStatuses.clear();
+            render();
+            return;
+        }
+        if (action === "unmark-all") {
+            unmarkAllMarked();
+            return;
+        }
+        if (action === "copy-expiry") {
+            copyExpiryList();
+            return;
+        }
+        if (action === "copy-marked") {
+            copyMarkedList();
+            return;
+        }
+
         const tag = button.dataset.category;
+        if (!tag) return;
         activeTags.clear();
         activeTags.add(tag);
         render();
+    }
+
+    function getExpiryModeProducts() {
+        return products
+            .filter((product) => Boolean(product.expiresAt))
+            .sort((first, second) => first.expiresAt.localeCompare(second.expiresAt));
+    }
+
+    function buildExpiryClipboardText() {
+        const rows = ["Produto, Código de Barras, Data de Validade, Quantidade"];
+        getExpiryModeProducts().forEach((product) => {
+            rows.push(
+                [
+                    escapeCsvField(product.name),
+                    escapeCsvField(product.barcode),
+                    escapeCsvField(formatExpiryDate(product.expiresAt)),
+                    escapeCsvField(String(product.quantity ?? 0)),
+                ].join(","),
+            );
+        });
+        return rows.join("\r\n");
+    }
+
+    function buildMarkedClipboardText() {
+        const rows = ["Produto, Código de Barras, Informação"];
+        products
+            .filter((product) => product.marked)
+            .forEach((product) => {
+                rows.push(`${escapeCsvField(product.name)},${escapeCsvField(product.barcode)},`);
+            });
+        return rows.join("\r\n");
+    }
+
+    async function copyExpiryList() {
+        await copyToClipboard(
+            buildExpiryClipboardText(),
+            "Lista de validades copiada para a área de transferência.",
+        );
+    }
+
+    async function copyMarkedList() {
+        await copyToClipboard(
+            buildMarkedClipboardText(),
+            "Lista de marcados copiada para a área de transferência.",
+        );
+    }
+
+    async function copyToClipboard(text, successMessage) {
+        let copied = false;
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            try {
+                await navigator.clipboard.writeText(text);
+                copied = true;
+            } catch (error) {
+                copied = false;
+            }
+        }
+
+        if (!copied) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.setAttribute("readonly", "");
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.append(textarea);
+            textarea.select();
+            try {
+                copied = document.execCommand("copy");
+            } catch (error) {
+                copied = false;
+            }
+            textarea.remove();
+        }
+
+        showToast(
+            copied
+                ? successMessage
+                : "Não foi possível copiar a lista para a área de transferência.",
+        );
     }
 
     function createExpiryPill(product) {
@@ -1431,8 +1592,14 @@
     }
 
     function clearAllFilters() {
+        if (expiryListOnly) {
+            activeExpiryStatuses.clear();
+            render();
+            return;
+        }
         markedOnly = false;
         expiryListOnly = false;
+        activeExpiryStatuses.clear();
         render();
     }
 
@@ -1442,6 +1609,7 @@
 
         products = [];
         activeTags.clear();
+        activeExpiryStatuses.clear();
         markedOnly = false;
         expiryListOnly = false;
         selectedBarcode = null;

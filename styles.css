@@ -526,7 +526,7 @@ h2 {
     border: 0;
 }
 
-/* Category sidebar (10-15% of screen) */
+/* Right sidebar: categories or Validades/Marcados actions */
 .category-sidebar {
     flex: 0 0 var(--sidebar-w);
     width: var(--sidebar-w);
@@ -555,7 +555,8 @@ h2 {
     display: none;
 }
 
-.category-button {
+.category-button,
+.sidebar-circle {
     display: grid;
     flex: 0 0 auto;
     width: min(100%, 42px);
@@ -563,6 +564,13 @@ h2 {
     padding: 0;
     margin: 0 auto;
     overflow: hidden;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    place-items: center;
+}
+
+.category-button {
     color: var(--muted);
     font-size: 0.72rem;
     font-weight: 800;
@@ -570,13 +578,18 @@ h2 {
     line-height: 1;
     text-transform: uppercase;
     white-space: nowrap;
-    background: transparent;
-    border: 1px solid var(--line-strong);
-    border-radius: 50%;
-    place-items: center;
 }
 
-.category-button:active {
+.sidebar-circle {
+    color: var(--ink-soft);
+    transition:
+        opacity 120ms ease,
+        box-shadow 120ms ease,
+        background-color 120ms ease;
+}
+
+.category-button:active,
+.sidebar-circle:active {
     background: var(--field);
 }
 
@@ -584,6 +597,62 @@ h2 {
     color: var(--brand-dark);
     background: var(--brand-soft);
     border-color: var(--brand);
+}
+
+.sidebar-circle svg {
+    width: 21px;
+    height: 21px;
+}
+
+.sidebar-circle.prohibited-button {
+    color: var(--ink-soft);
+    border: 2px solid var(--ink-soft);
+}
+
+.sidebar-circle.prohibited-button svg {
+    width: 100%;
+    height: 100%;
+}
+
+.sidebar-circle.copy-button {
+    color: var(--brand-dark);
+}
+
+.sidebar-circle.expiry-status-button {
+    --status-color: var(--pill-info);
+    color: #ffffff;
+    background: var(--status-color);
+    border: 1px solid var(--status-color);
+    opacity: 0.52;
+}
+
+.sidebar-circle.expiry-status-button.is-expired {
+    --status-color: var(--pill-expired);
+}
+
+.sidebar-circle.expiry-status-button.is-danger {
+    --status-color: var(--pill-danger);
+}
+
+.sidebar-circle.expiry-status-button.is-warning {
+    --status-color: var(--pill-warning);
+}
+
+.sidebar-circle.expiry-status-button.is-caution {
+    --status-color: var(--pill-caution);
+}
+
+.sidebar-circle.expiry-status-button.is-info {
+    --status-color: var(--pill-info);
+}
+
+.sidebar-circle.expiry-status-button:active {
+    opacity: 0.85;
+}
+
+.sidebar-circle.expiry-status-button.is-active {
+    opacity: 1;
+    box-shadow: inset 0 0 0 3px var(--surface);
 }
 
 .category-empty {
