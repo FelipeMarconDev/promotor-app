@@ -5,7 +5,7 @@
     const CATEGORY_KEY = "promoter.categories.v1";
     const THEME_KEY = "promoter.theme.v1";
     const HAND_KEY = "promoter.hand.v1";
-    const DEFAULT_CATEGORY = "ND";
+    const DEFAULT_CATEGORY = "Não Definido";
     const MIN_QUANTITY = 0;
     const MAX_QUANTITY = 999;
     const SIZE_PATTERN = /(?:^|\s)(\d+(?:[.,]\d+)?\s?[a-zA-Zµ]+)\.?$/;
@@ -1150,20 +1150,59 @@
     }
 
     function getCategoryLabel(tag, usedLabels) {
-        const characters = Array.from(tag);
-        if (characters.length === 0) return "?";
+        const candidates = getCategoryLabelCandidates(tag);
+        return candidates.find((label) => !usedLabels.has(label)) || candidates[0] || "??";
+    }
 
-        for (let length = 1; length <= characters.length; length += 1) {
-            const prefix = characters.slice(0, length).join("");
-            if (length < characters.length && /\s$/.test(prefix)) continue;
-            const label = prefix.charAt(0).toLocaleUpperCase("pt-BR") + prefix.slice(1);
-            if (!usedLabels.has(label)) return label;
+    function getCategoryLabelCandidates(tag) {
+        const words = String(tag ?? "")
+            .trim()
+            .split(/\s+/)
+            .map((word) => (word.match(/\p{L}/gu) || []).map((letter) => letter.toLocaleUpperCase("pt-BR")))
+            .filter((letters) => letters.length > 0);
+        const firstWord = words[0] || [];
+        const candidates = [];
+        const seen = new Set();
+
+        const addCandidate = (first, second) => {
+            if (!first || !second) return;
+            const label = `${first}${second}`.toLocaleUpperCase("pt-BR");
+            if (label.length !== 2 || seen.has(label)) return;
+            seen.add(label);
+            candidates.push(label);
+        };
+
+        if (words.length >= 2) {
+            addCandidate(firstWord[0], words[1][0]);
+            addCandidate(firstWord[0], firstWord[1]);
+            for (let index = 2; index < firstWord.length; index += 1) {
+                addCandidate(firstWord[0], firstWord[index]);
+            }
+            for (let index = 2; index < words.length; index += 1) {
+                addCandidate(firstWord[0], words[index][0]);
+            }
+            for (let index = 1; index < words[1].length; index += 1) {
+                addCandidate(firstWord[0], words[1][index]);
+            }
+        } else {
+            for (let index = 1; index < firstWord.length; index += 1) {
+                addCandidate(firstWord[0], firstWord[index]);
+            }
         }
 
-        const base = characters[0].toLocaleUpperCase("pt-BR") + characters.slice(1).join("");
-        let suffix = 2;
-        while (usedLabels.has(`${base} ${suffix}`)) suffix += 1;
-        return `${base} ${suffix}`;
+        const letters = words.flat();
+        for (let first = 0; first < letters.length; first += 1) {
+            for (let second = first + 1; second < letters.length; second += 1) {
+                addCandidate(letters[first], letters[second]);
+            }
+        }
+
+        if (candidates.length === 0) {
+            const soleLetter = firstWord[0] || "?";
+            return [`${soleLetter}${soleLetter}`.toLocaleUpperCase("pt-BR")];
+        }
+
+        return candidates;
     }
 
     function handleCategoryClick(event) {
@@ -1358,7 +1397,10 @@
             .toLocaleLowerCase("pt-BR");
         if (!text) return "";
         if (text === "nd") return DEFAULT_CATEGORY;
-        return text.charAt(0).toLocaleUpperCase("pt-BR") + text.slice(1);
+        return text
+            .split(" ")
+            .map((word) => word.charAt(0).toLocaleUpperCase("pt-BR") + word.slice(1))
+            .join(" ");
     }
 
     function normalizeProductTags(value) {
@@ -1430,6 +1472,7 @@
         rows.forEach((row) => {
             const name = String(row[0] ?? "").trim().slice(0, 120);
             const barcode = String(row[1] ?? "").trim();
+            const category = normalizeCategory(row[2]) || DEFAULT_CATEGORY;
 
             if (!barcode) return;
 
@@ -1443,7 +1486,7 @@
             imported.push({
                 barcode,
                 name,
-                tags: [DEFAULT_CATEGORY],
+                tags: [category],
                 quantity: MIN_QUANTITY,
                 createdAt: now,
                 updatedAt: now,
@@ -1481,9 +1524,12 @@
     function exportCsv() {
         if (products.length === 0) return;
 
-        const rows = ["product,barcode"];
+        const rows = ["Product,Barcode,Category"];
         products.forEach((product) => {
-            rows.push(`${escapeCsvField(product.name)},${escapeCsvField(product.barcode)}`);
+            const category = product.tags[0] || DEFAULT_CATEGORY;
+            rows.push(
+                `${escapeCsvField(product.name)},${escapeCsvField(product.barcode)},${escapeCsvField(category)}`,
+            );
         });
 
         const csv = `\uFEFF${rows.join("\r\n")}\r\n`;
