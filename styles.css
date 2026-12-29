@@ -604,14 +604,8 @@ h2 {
     height: 21px;
 }
 
-.sidebar-circle.prohibited-button {
-    color: var(--brand);
-    border: 1px solid var(--brand);
-}
-
-.sidebar-circle.prohibited-button svg {
-    width: 100%;
-    height: 100%;
+.sidebar-circle.clear-button {
+    color: var(--brand-dark);
 }
 
 .sidebar-circle.copy-button {

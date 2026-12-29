@@ -17,7 +17,8 @@
     ];
     const COPY_ICON =
         '<rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />';
-    const PROHIBITED_ICON = '<path d="M2 2 22 22" />';
+    const CLEAR_ICON =
+        '<circle cx="12" cy="12" r="9" /><path d="M5.6 5.6 18.4 18.4" />';
     const SIZE_PATTERN = /(?:^|\s)(\d+(?:[.,]\d+)?\s?[a-zA-Zµ]+)\.?$/;
     const CONTAINER_VARIANTS = [
         "garrafa de vidro",
@@ -1130,10 +1131,11 @@
             elements.categorySidebar.setAttribute("aria-label", "Filtros de validade");
             elements.categoryList.append(
                 createSidebarIconButton(
-                    "prohibited-button",
+                    "clear-button",
                     "clear-expiry",
                     "Mostrar todos os itens com validade",
-                    PROHIBITED_ICON,
+                    CLEAR_ICON,
+                    "clear-button",
                 ),
             );
             EXPIRY_STATUS_FILTERS.forEach(({ status, label }) => {
@@ -1162,10 +1164,11 @@
             elements.categorySidebar.setAttribute("aria-label", "Ações de itens marcados");
             elements.categoryList.append(
                 createSidebarIconButton(
-                    "prohibited-button",
+                    "clear-button",
                     "unmark-all",
                     "Desmarcar todos os itens",
-                    PROHIBITED_ICON,
+                    CLEAR_ICON,
+                    "clear-button",
                 ),
             );
             elements.categoryList.append(
@@ -1208,10 +1211,11 @@
         });
     }
 
-    function createSidebarIconButton(modifierClass, action, label, icon) {
+    function createSidebarIconButton(modifierClass, action, label, icon, id = "") {
         const button = document.createElement("button");
         button.type = "button";
         button.className = `sidebar-circle ${modifierClass}`;
+        if (id) button.id = id;
         button.dataset.sidebarAction = action;
         button.title = label;
         button.setAttribute("aria-label", label);
@@ -1324,14 +1328,15 @@
 
     function buildExpiryClipboardText() {
         const rows = ["Produto, Código de Barras, Data de Validade, Quantidade"];
-        getExpiryModeProducts().forEach((product) => {
+        const visibleProducts = expiryListOnly ? getFilteredProducts() : getExpiryModeProducts();
+        visibleProducts.forEach((product) => {
             rows.push(
                 [
                     escapeCsvField(product.name),
                     escapeCsvField(product.barcode),
                     escapeCsvField(formatExpiryDate(product.expiresAt)),
                     escapeCsvField(String(product.quantity ?? 0)),
-                ].join(","),
+                ].join(", "),
             );
         });
         return rows.join("\r\n");
@@ -1342,7 +1347,7 @@
         products
             .filter((product) => product.marked)
             .forEach((product) => {
-                rows.push(`${escapeCsvField(product.name)},${escapeCsvField(product.barcode)},`);
+                rows.push(`${escapeCsvField(product.name)}, ${escapeCsvField(product.barcode)}, `);
             });
         return rows.join("\r\n");
     }
