@@ -81,7 +81,8 @@
         registerButton: document.querySelector("#register-button"),
         openRegisterTriggers: document.querySelectorAll("[data-open-register]"),
         registerDialog: document.querySelector("#register-dialog"),
-        collapseHighlight: document.querySelector("#collapse-highlight"),
+        listToggle: document.querySelector("#list-toggle"),
+        listBadge: document.querySelector("#list-badge"),
         expiryListToggle: document.querySelector("#expiry-list-toggle"),
         expiryBadge: document.querySelector("#expiry-badge"),
         markedToggle: document.querySelector("#marked-toggle"),
@@ -126,7 +127,6 @@
     let pendingExpiryBarcode = null;
     let pendingEditBarcode = null;
     let selectedBarcode = null;
-    let highlightCollapsed = false;
     let revealSelectedPending = false;
     let markedOnly = false;
     let expiryListOnly = false;
@@ -237,7 +237,7 @@
         elements.registerDialog.addEventListener("close", () => {
             elements.registerButton.setAttribute("aria-expanded", "false");
         });
-        elements.collapseHighlight.addEventListener("click", collapseHighlight);
+        elements.listToggle.addEventListener("click", showDefaultList);
         elements.highlightActions.addEventListener("click", handleHighlightClick);
         elements.productList.addEventListener("click", handleListClick);
         elements.productList.addEventListener("keydown", handleListKeydown);
@@ -352,18 +352,19 @@
 
         syncCategories();
         selectedBarcode = barcode;
-        highlightCollapsed = false;
         elements.form.reset();
         closeRegisterDialog();
         render();
     }
 
     function render() {
+        ensureActiveCategory();
         renderList();
         renderHighlight();
         renderVariants();
         renderCategorySidebar();
         updateListBadges();
+        updateListToggle();
         updateMarkedToggle();
         updateExpiryListToggle();
         if (revealSelectedPending) {
@@ -383,10 +384,8 @@
     }
 
     function getBaseFilteredProducts() {
-        return products.filter((product) => {
-            if (activeTags.size > 0 && !product.tags.some((tag) => activeTags.has(tag))) return false;
-            return true;
-        });
+        if (activeTags.size === 0) return [];
+        return products.filter((product) => product.tags.some((tag) => activeTags.has(tag)));
     }
 
     function getFilteredProducts() {
@@ -405,6 +404,7 @@
         const baseProducts = getBaseFilteredProducts();
         const markedCount = baseProducts.filter((product) => product.marked).length;
         const expiryCount = baseProducts.filter(isExpiringSoon).length;
+        updateBadge(elements.listBadge, products.length);
         updateBadge(elements.markedBadge, markedCount);
         updateBadge(elements.expiryBadge, expiryCount);
     }
@@ -428,7 +428,6 @@
 
         if (selectedBarcode && !visibleProducts.some((product) => product.barcode === selectedBarcode)) {
             selectedBarcode = null;
-            highlightCollapsed = false;
         }
 
         const previousScroll = elements.productList.hidden ? 0 : elements.productList.scrollTop;
@@ -808,14 +807,7 @@
     function selectProduct(barcode) {
         if (!barcode) return;
         selectedBarcode = barcode;
-        highlightCollapsed = false;
         revealSelectedPending = true;
-        render();
-    }
-
-    function collapseHighlight() {
-        if (!getSelectedProduct()) return;
-        highlightCollapsed = true;
         render();
     }
 
@@ -826,7 +818,7 @@
 
     function renderHighlight() {
         const product = getSelectedProduct();
-        const show = Boolean(product) && !highlightCollapsed;
+        const show = Boolean(product);
         elements.highlightCard.hidden = !show;
         if (!product) {
             elements.highlightCard.classList.remove("is-marked");
@@ -872,7 +864,6 @@
                 if (window.confirm(`Remover "${product.name || product.barcode}" da lista?`)) {
                     products = products.filter((entry) => entry.barcode !== product.barcode);
                     selectedBarcode = null;
-                    highlightCollapsed = false;
                     saveProducts();
                     syncCategories();
                     render();
@@ -938,6 +929,19 @@
         saveProducts();
         render();
         showToast(`${formatCount(markedProducts.length, "item desmarcado", "itens desmarcados")}.`);
+    }
+
+    function showDefaultList() {
+        if (!markedOnly && !expiryListOnly) return;
+        markedOnly = false;
+        expiryListOnly = false;
+        render();
+    }
+
+    function updateListToggle() {
+        const isActive = !markedOnly && !expiryListOnly;
+        elements.listToggle.setAttribute("aria-pressed", String(isActive));
+        elements.listToggle.classList.toggle("is-active", isActive);
     }
 
     function updateMarkedToggle() {
@@ -1045,12 +1049,11 @@
 
     function renderVariants() {
         const product = getSelectedProduct();
-        const variants = product && !highlightCollapsed ? getProductVariants(product) : [];
+        const variants = product ? getProductVariants(product) : [];
         const parsedSelected = product ? parseProductName(product.name) : null;
         const hasDescriptor = Boolean(parsedSelected && (parsedSelected.container || parsedSelected.size));
         const show =
             Boolean(product) &&
-            !highlightCollapsed &&
             !isFlatListingMode() &&
             variants.length > 0 &&
             (variants.length > 1 || hasDescriptor);
@@ -1110,16 +1113,34 @@
         selectProduct(barcode);
     }
 
-    function renderCategorySidebar() {
+    function getSortedCategoryTags() {
         const counts = new Map();
         products.forEach((product) => {
             product.tags.forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1));
         });
 
-        const tags = Array.from(counts.keys()).sort(
+        return Array.from(counts.keys()).sort(
             (first, second) =>
                 counts.get(second) - counts.get(first) || first.localeCompare(second, "pt-BR"),
         );
+    }
+
+    function ensureActiveCategory() {
+        const tags = getSortedCategoryTags();
+        if (tags.length === 0) {
+            activeTags.clear();
+            return;
+        }
+
+        const current = Array.from(activeTags)[0];
+        if (activeTags.size === 1 && tags.includes(current)) return;
+
+        activeTags.clear();
+        activeTags.add(tags[0]);
+    }
+
+    function renderCategorySidebar() {
+        const tags = getSortedCategoryTags();
 
         elements.categoryList.replaceChildren();
 
@@ -1209,12 +1230,8 @@
         const button = event.target.closest("[data-category]");
         if (!button) return;
         const tag = button.dataset.category;
-        if (activeTags.has(tag)) {
-            activeTags.clear();
-        } else {
-            activeTags.clear();
-            activeTags.add(tag);
-        }
+        activeTags.clear();
+        activeTags.add(tag);
         render();
     }
 
@@ -1345,7 +1362,8 @@
         pendingEditBarcode = product.barcode;
         elements.editBarcode.textContent = product.barcode;
         elements.editName.value = product.name || "";
-        elements.editCategory.value = product.tags[0] || "";
+        const category = product.tags[0] || "";
+        elements.editCategory.value = category === DEFAULT_CATEGORY ? "" : category;
         elements.editDialog.showModal();
         elements.editName.focus();
         elements.editName.select();
@@ -1413,7 +1431,6 @@
     }
 
     function clearAllFilters() {
-        activeTags.clear();
         markedOnly = false;
         expiryListOnly = false;
         render();
@@ -1428,7 +1445,6 @@
         markedOnly = false;
         expiryListOnly = false;
         selectedBarcode = null;
-        highlightCollapsed = false;
         saveProducts();
         syncCategories();
         render();

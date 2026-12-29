@@ -42,6 +42,9 @@
     --pill-info: #2563eb;
     --variant-marked-bg: #d8ccb0;
     --variant-marked-active-bg: #d0c29d;
+    --badge-list-bg: #2563eb;
+    --badge-list-ink: #ffffff;
+    --badge-list-border: #1d4ed8;
     --badge-expiry-bg: #dc2626;
     --badge-expiry-ink: #ffffff;
     --badge-expiry-border: #7f1d1d;
@@ -93,6 +96,9 @@
     --pill-info: #60a5fa;
     --variant-marked-bg: #2e2819;
     --variant-marked-active-bg: #3d3420;
+    --badge-list-bg: #60a5fa;
+    --badge-list-ink: #0b1119;
+    --badge-list-border: #93c5fd;
     --badge-expiry-bg: #dc2626;
     --badge-expiry-ink: #ffffff;
     --badge-expiry-border: #450a0a;
@@ -749,7 +755,7 @@ h2 {
     text-underline-offset: 3px;
 }
 
-/* Bottom bar: Cadastrar, collapse, Validade, Marcado */
+/* Bottom bar: Menu, Lista, Validades, Marcados */
 .bottom-bar {
     position: relative;
     z-index: 20;
@@ -791,37 +797,6 @@ h2 {
     height: 21px;
 }
 
-.bar-button.collapse-button svg {
-    width: 24px;
-    height: 24px;
-}
-
-.collapse-trail {
-    opacity: 0.48;
-    animation: collapse-trail 1.9s ease-in-out infinite;
-}
-
-.collapse-trail.trail-2 {
-    opacity: 0.32;
-    animation-delay: 140ms;
-}
-
-.collapse-trail.trail-3 {
-    opacity: 0.2;
-    animation-delay: 280ms;
-}
-
-@keyframes collapse-trail {
-    0%,
-    100% {
-        opacity: 0.5;
-    }
-
-    50% {
-        opacity: 0.16;
-    }
-}
-
 .bar-button.is-active,
 .bar-button[aria-expanded="true"],
 .bar-button[aria-pressed="true"] {
@@ -854,6 +829,12 @@ h2 {
     color: var(--badge-expiry-ink);
     background: var(--badge-expiry-bg);
     border: 2px solid var(--badge-expiry-border);
+}
+
+.bar-badge-list {
+    color: var(--badge-list-ink);
+    background: var(--badge-list-bg);
+    border: 2px solid var(--badge-list-border);
 }
 
 /* Shared form controls */
