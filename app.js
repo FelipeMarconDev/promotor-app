@@ -309,7 +309,6 @@
     function openRegisterDialog() {
         if (!elements.registerDialog.open) elements.registerDialog.show();
         elements.registerButton.setAttribute("aria-expanded", "true");
-        elements.barcode.focus({ preventScroll: true });
     }
 
     function closeRegisterDialog() {
