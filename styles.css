@@ -681,6 +681,7 @@ h2 {
 }
 
 .variant-button {
+    position: relative;
     flex: 0 0 calc((100% - 12px) / 3);
     display: flex;
     flex-direction: column;
@@ -696,6 +697,66 @@ h2 {
     background: var(--field);
     border: 1px solid var(--line);
     border-radius: 12px;
+}
+
+.variant-button.is-draggable {
+    padding-right: 28px;
+}
+
+.variant-drag {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    width: 20px;
+    height: 20px;
+    color: var(--muted-2);
+    cursor: grab;
+    place-items: center;
+    touch-action: none;
+}
+
+.variant-drag:active {
+    color: var(--ink-soft);
+}
+
+.variant-drag svg {
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+}
+
+.variant-list.is-reordering {
+    cursor: grabbing;
+    user-select: none;
+}
+
+.variant-button.is-dragging {
+    z-index: 4;
+    border-color: var(--brand);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.24);
+    cursor: grabbing;
+    transition: none;
+}
+
+.variant-button.drop-before::after,
+.variant-button.drop-after::after {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    width: 3px;
+    background: var(--brand);
+    border-radius: 999px;
+    content: "";
+    pointer-events: none;
+}
+
+.variant-button.drop-before::after {
+    right: -5px;
+}
+
+.variant-button.drop-after::after {
+    left: -5px;
 }
 
 .variant-kind {

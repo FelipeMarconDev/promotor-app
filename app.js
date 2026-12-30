@@ -5,6 +5,7 @@
     const CATEGORY_KEY = "promoter.categories.v1";
     const THEME_KEY = "promoter.theme.v1";
     const HAND_KEY = "promoter.hand.v1";
+    const REORDER_KEY = "promoter.reorder.v1";
     const DEFAULT_CATEGORY = "Não Definido";
     const MIN_QUANTITY = 0;
     const MAX_QUANTITY = 999;
@@ -19,6 +20,8 @@
         '<rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />';
     const CLEAR_ICON =
         '<circle cx="12" cy="12" r="9" /><path d="M5.6 5.6 18.4 18.4" />';
+    const VARIANT_DRAG_ICON =
+        '<path d="M5 5 19 19M19 5 5 19" /><path d="M5 10V5h5M14 5h5v5M19 14v5h-5M10 19H5v-5" />';
     const SIZE_PATTERN = /(?:^|\s)(\d+(?:[.,]\d+)?\s?[a-zA-Zµ]+)\.?$/;
     const CONTAINER_VARIANTS = [
         "garrafa de vidro",
@@ -100,6 +103,7 @@
         markedToggle: document.querySelector("#marked-toggle"),
         markedBadge: document.querySelector("#marked-badge"),
         handToggle: document.querySelector("#hand-toggle"),
+        reorderToggle: document.querySelector("#reorder-toggle"),
         themeToggle: document.querySelector("#theme-toggle"),
         themeToggleLabel: document.querySelector("#theme-toggle-label"),
         themeColor: document.querySelector('meta[name="theme-color"]'),
@@ -135,6 +139,12 @@
     let dragState = null;
     let dragAutoScrollFrame = null;
     let dragPointerY = 0;
+    let variantDragState = null;
+    let variantDragAutoScrollFrame = null;
+    let variantDragPointerX = 0;
+    let variantDragPointerY = 0;
+    let suppressVariantClick = false;
+    let reorderEnabled = false;
     let deferredInstallPrompt = null;
     let pendingExpiryBarcode = null;
     let pendingEditBarcode = null;
@@ -155,6 +165,7 @@
     function init() {
         applyTheme(loadTheme());
         applyHand(loadHand());
+        applyReorder(loadReorder());
         bindEvents();
         render();
         registerServiceWorker();
@@ -227,10 +238,43 @@
         applyHand(document.documentElement.dataset.hand === "left" ? "right" : "left");
     }
 
+    function loadReorder() {
+        try {
+            return localStorage.getItem(REORDER_KEY) === "enabled";
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function applyReorder(enabled) {
+        reorderEnabled = Boolean(enabled);
+
+        if (elements.reorderToggle) {
+            elements.reorderToggle.setAttribute("aria-pressed", String(reorderEnabled));
+            elements.reorderToggle.classList.toggle("is-active", reorderEnabled);
+            const state = elements.reorderToggle.querySelector(".menu-item-state");
+            if (state) state.textContent = reorderEnabled ? "Ativado" : "Desativado";
+        }
+
+        try {
+            localStorage.setItem(REORDER_KEY, reorderEnabled ? "enabled" : "disabled");
+        } catch (error) {
+            // Reorder state still applies for this session when storage is unavailable.
+        }
+    }
+
+    function toggleReorder() {
+        if (dragState) finishListDrag(false);
+        if (variantDragState) finishVariantDrag(false);
+        applyReorder(!reorderEnabled);
+        render();
+    }
+
     function bindEvents() {
         elements.form.addEventListener("submit", handleFormSubmit);
         elements.themeToggle.addEventListener("click", toggleTheme);
         elements.handToggle.addEventListener("click", toggleHand);
+        elements.reorderToggle.addEventListener("click", toggleReorder);
         elements.openRegisterTriggers.forEach((button) => {
             button.addEventListener("click", openRegisterDialog);
         });
@@ -258,7 +302,11 @@
         window.addEventListener("pointercancel", handleListPointerCancel);
         elements.clearSearch.addEventListener("click", handleClearSearch);
         elements.categoryList.addEventListener("click", handleSidebarClick);
+        elements.variantList.addEventListener("pointerdown", handleVariantPointerDown);
         elements.variantList.addEventListener("click", handleVariantClick);
+        window.addEventListener("pointermove", handleVariantPointerMove, { passive: false });
+        window.addEventListener("pointerup", handleVariantPointerUp);
+        window.addEventListener("pointercancel", handleVariantPointerCancel);
         elements.expiryListToggle.addEventListener("click", toggleExpiryList);
         elements.markedToggle.addEventListener("click", handleMarkedToggleClick);
         elements.clearList.addEventListener("click", clearList);
@@ -504,7 +552,7 @@
             top.append(mark);
         }
 
-        if (!isFlatListingMode()) {
+        if (reorderEnabled && !isFlatListingMode()) {
             const drag = document.createElement("button");
             drag.type = "button";
             drag.className = "product-drag";
@@ -621,6 +669,7 @@
     }
 
     function handleListPointerDown(event) {
+        if (!reorderEnabled) return;
         const handle = event.target.closest(".product-drag");
         if (!handle || dragState) return;
         if (event.button !== undefined && event.button !== 0) return;
@@ -1070,6 +1119,7 @@
             button.title = variant.name || variant.barcode;
             if (isSelected) button.classList.add("is-active");
             if (variant.marked) button.classList.add("is-marked");
+            if (reorderEnabled) button.classList.add("is-draggable");
 
             const kind = document.createElement("span");
             kind.className = "variant-kind";
@@ -1080,11 +1130,257 @@
             size.textContent = parsed.size || "—";
 
             button.append(kind, size);
+
+            if (reorderEnabled) {
+                const drag = document.createElement("span");
+                drag.className = "variant-drag";
+                drag.setAttribute("aria-hidden", "true");
+                drag.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${VARIANT_DRAG_ICON}</svg>`;
+                button.append(drag);
+            }
+
             elements.variantList.append(button);
         });
     }
 
+    function handleVariantPointerDown(event) {
+        if (!reorderEnabled) return;
+        const handle = event.target.closest(".variant-drag");
+        if (!handle || variantDragState) return;
+        if (event.button !== undefined && event.button !== 0) return;
+
+        const button = handle.closest(".variant-button");
+        if (!button) return;
+
+        event.preventDefault();
+        const strip = elements.variantStrip;
+        const rect = button.getBoundingClientRect();
+        variantDragState = {
+            pointerId: event.pointerId,
+            handle,
+            button,
+            barcode: button.dataset.variantBarcode,
+            startX: event.clientX,
+            startY: event.clientY,
+            startScroll: strip.scrollTop,
+            originRect: rect,
+            targetButton: null,
+            placeAfter: false,
+            moved: false,
+        };
+        variantDragPointerX = event.clientX;
+        variantDragPointerY = event.clientY;
+
+        try {
+            handle.setPointerCapture(event.pointerId);
+        } catch (error) {
+            // Pointer capture is an enhancement; window listeners still receive moves.
+        }
+
+        button.classList.add("is-dragging");
+        elements.variantList.classList.add("is-reordering");
+        startVariantDragAutoScroll();
+    }
+
+    function handleVariantPointerMove(event) {
+        if (!variantDragState || event.pointerId !== variantDragState.pointerId) return;
+        event.preventDefault();
+        variantDragPointerX = event.clientX;
+        variantDragPointerY = event.clientY;
+        variantDragState.moved =
+            variantDragState.moved ||
+            Math.hypot(
+                event.clientX - variantDragState.startX,
+                event.clientY - variantDragState.startY,
+            ) > 4;
+        updateDraggedVariantPosition(event.clientX, event.clientY);
+        if (variantDragState.moved) updateVariantDropTarget(event.clientX, event.clientY);
+    }
+
+    function handleVariantPointerUp(event) {
+        if (!variantDragState || event.pointerId !== variantDragState.pointerId) return;
+        finishVariantDrag(true);
+    }
+
+    function handleVariantPointerCancel(event) {
+        if (!variantDragState || event.pointerId !== variantDragState.pointerId) return;
+        finishVariantDrag(false);
+    }
+
+    function finishVariantDrag(commit) {
+        const state = variantDragState;
+        if (!state) return;
+
+        stopVariantDragAutoScroll();
+        state.button.style.transform = "";
+        state.button.classList.remove("is-dragging");
+        elements.variantList.classList.remove("is-reordering");
+        if (state.targetButton) {
+            state.targetButton.classList.remove("drop-before", "drop-after");
+        }
+        try {
+            state.handle.releasePointerCapture(state.pointerId);
+        } catch (error) {
+            // Ignore when capture was never established.
+        }
+        variantDragState = null;
+        suppressVariantClick = true;
+        window.setTimeout(() => {
+            suppressVariantClick = false;
+        }, 0);
+
+        if (
+            commit &&
+            state.moved &&
+            state.targetButton &&
+            state.targetButton.dataset.variantBarcode !== state.barcode
+        ) {
+            reorderVariants(
+                state.barcode,
+                state.targetButton.dataset.variantBarcode,
+                state.placeAfter,
+            );
+        }
+    }
+
+    function updateDraggedVariantPosition(clientX, clientY) {
+        if (!variantDragState) return;
+        const scrollDelta = elements.variantStrip.scrollTop - variantDragState.startScroll;
+        const offsetX = clientX - variantDragState.startX;
+        const offsetY = clientY - variantDragState.startY + scrollDelta;
+        variantDragState.button.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+    }
+
+    function updateVariantDropTarget(clientX, clientY) {
+        if (!variantDragState) return;
+        const state = variantDragState;
+        const scrollDelta = elements.variantStrip.scrollTop - state.startScroll;
+        const originLeft = state.originRect.left;
+        const originRight = state.originRect.right;
+        const originTop = state.originRect.top - scrollDelta;
+        const originBottom = state.originRect.bottom - scrollDelta;
+        const insideOrigin =
+            clientX >= originLeft &&
+            clientX <= originRight &&
+            clientY >= originTop &&
+            clientY <= originBottom;
+
+        let targetButton = null;
+        let placeAfter = false;
+        let bestDistance = Number.POSITIVE_INFINITY;
+
+        if (!insideOrigin) {
+            Array.from(elements.variantList.querySelectorAll(".variant-button"))
+                .filter((button) => button !== state.button)
+                .forEach((button) => {
+                    const rect = button.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    const distance = Math.hypot(clientX - centerX, clientY - centerY);
+                    if (distance >= bestDistance) return;
+
+                    bestDistance = distance;
+                    targetButton = button;
+                    placeAfter =
+                        (centerX - clientX) / Math.max(rect.width, 1) +
+                            (centerY - clientY) / Math.max(rect.height, 1) >
+                        0;
+                });
+        }
+
+        if (state.targetButton && state.targetButton !== targetButton) {
+            state.targetButton.classList.remove("drop-before", "drop-after");
+        }
+        state.targetButton = targetButton;
+        state.placeAfter = placeAfter;
+
+        if (targetButton) {
+            targetButton.classList.toggle("drop-before", !placeAfter);
+            targetButton.classList.toggle("drop-after", placeAfter);
+        }
+    }
+
+    function startVariantDragAutoScroll() {
+        stopVariantDragAutoScroll();
+        const step = () => {
+            if (!variantDragState) return;
+            const strip = elements.variantStrip;
+            const rect = strip.getBoundingClientRect();
+            const threshold = 42;
+            let delta = 0;
+
+            if (variantDragPointerY < rect.top + threshold) {
+                delta = -Math.max(4, Math.ceil((rect.top + threshold - variantDragPointerY) / 4));
+            } else if (variantDragPointerY > rect.bottom - threshold) {
+                delta = Math.max(
+                    4,
+                    Math.ceil((variantDragPointerY - (rect.bottom - threshold)) / 4),
+                );
+            }
+
+            if (delta !== 0) {
+                const previousScroll = strip.scrollTop;
+                strip.scrollTop += delta;
+                if (strip.scrollTop !== previousScroll) {
+                    updateDraggedVariantPosition(variantDragPointerX, variantDragPointerY);
+                    if (variantDragState.moved) {
+                        updateVariantDropTarget(variantDragPointerX, variantDragPointerY);
+                    }
+                }
+            }
+
+            variantDragAutoScrollFrame = window.requestAnimationFrame(step);
+        };
+        variantDragAutoScrollFrame = window.requestAnimationFrame(step);
+    }
+
+    function stopVariantDragAutoScroll() {
+        if (variantDragAutoScrollFrame === null) return;
+        window.cancelAnimationFrame(variantDragAutoScrollFrame);
+        variantDragAutoScrollFrame = null;
+    }
+
+    function reorderVariants(draggedBarcode, targetBarcode, placeAfter) {
+        const selected = getSelectedProduct();
+        if (!selected) return;
+
+        const variants = getProductVariants(selected);
+        const variantOrder = variants.map((variant) => variant.barcode);
+        const fromIndex = variantOrder.indexOf(draggedBarcode);
+        if (fromIndex === -1) return;
+
+        const [movedBarcode] = variantOrder.splice(fromIndex, 1);
+        const targetIndex = variantOrder.indexOf(targetBarcode);
+        if (targetIndex === -1) {
+            variantOrder.push(movedBarcode);
+        } else {
+            variantOrder.splice(placeAfter ? targetIndex + 1 : targetIndex, 0, movedBarcode);
+        }
+
+        const byBarcode = new Map(variants.map((variant) => [variant.barcode, variant]));
+        const nextVariants = variantOrder.map((barcode) => byBarcode.get(barcode));
+        const variantSet = new Set(variants);
+        const nextProducts = products.slice();
+        let variantIndex = 0;
+        let changed = false;
+
+        products.forEach((product, index) => {
+            if (!variantSet.has(product)) return;
+            const nextProduct = nextVariants[variantIndex];
+            variantIndex += 1;
+            if (nextProduct !== product) changed = true;
+            nextProducts[index] = nextProduct;
+        });
+
+        if (!changed) return;
+
+        products = nextProducts;
+        saveProducts();
+        render();
+    }
+
     function handleVariantClick(event) {
+        if (suppressVariantClick || event.target.closest(".variant-drag")) return;
         const button = event.target.closest("[data-variant-barcode]");
         if (!button) return;
         const barcode = button.dataset.variantBarcode;
