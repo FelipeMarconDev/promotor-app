@@ -351,6 +351,7 @@
                 updatedAt: Date.now(),
                 expiresAt: "",
                 marked: false,
+                notes: "",
             });
             saveProducts();
             showToast(`"${name || barcode}" adicionado à lista.`);
@@ -1678,6 +1679,11 @@
 
             knownBarcodes.add(barcode);
             const now = Date.now();
+            const notes = row
+                .slice(3)
+                .map((cell) => String(cell ?? ""))
+                .join(",")
+                .trim();
             imported.push({
                 barcode,
                 name,
@@ -1687,6 +1693,7 @@
                 updatedAt: now,
                 expiresAt: "",
                 marked: false,
+                notes,
             });
         });
 
@@ -1719,11 +1726,11 @@
     function exportCsv() {
         if (products.length === 0) return;
 
-        const rows = ["Product,Barcode,Category"];
+        const rows = ["Product,Barcode,Category,Notes"];
         products.forEach((product) => {
             const category = product.tags[0] || DEFAULT_CATEGORY;
             rows.push(
-                `${escapeCsvField(product.name)},${escapeCsvField(product.barcode)},${escapeCsvField(category)}`,
+                `${escapeCsvField(product.name)},${escapeCsvField(product.barcode)},${escapeCsvField(category)},${escapeCsvField(product.notes || "")}`,
             );
         });
 
@@ -1832,6 +1839,7 @@
                     updatedAt: Number(item.updatedAt) || Number(item.createdAt) || Date.now(),
                     expiresAt: isIsoDate(item.expiresAt) ? item.expiresAt : "",
                     marked: Boolean(item.marked),
+                    notes: typeof item.notes === "string" ? item.notes.trim() : "",
                 }));
         } catch (error) {
             console.warn("Não foi possível carregar os produtos salvos.", error);

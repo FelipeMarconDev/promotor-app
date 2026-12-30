@@ -46,7 +46,7 @@ Itens com um código EAN-13 válido (13 dígitos com dígito verificador correto
 
 ## Importar e exportar
 
-No **Menu**, **Importar CSV** e **Exportar CSV** trocam a lista em formato CSV com as colunas `Product,Barcode,Category`. A importação adiciona apenas os códigos que ainda não estão na lista, com 0 unidades e a categoria normalizada com iniciais maiúsculas; quando a terceira coluna não existe ou está vazia, usa **Não Definido**. Os códigos já cadastrados são ignorados. As marcações não entram no CSV. A exportação gera o arquivo `promotor-lista.csv` para a pasta de downloads do navegador.
+No **Menu**, **Importar CSV** e **Exportar CSV** trocam a lista em formato CSV com as colunas `Product,Barcode,Category,Notes`. A importação exige `Product` e `Barcode`, aceita a terceira coluna como categoria (normalizada com iniciais maiúsculas; quando não existe ou está vazia, usa **Não Definido**) e trata a quarta coluna e as seguintes como notas, vazias quando não há dados. Notas com vírgula são exportadas entre aspas. A importação adiciona apenas os códigos que ainda não estão na lista, com 0 unidades. Os códigos já cadastrados são ignorados. As marcações não entram no CSV. A exportação gera o arquivo `promotor-lista.csv` para a pasta de downloads do navegador com os quatro campos.
 
 ## Estrutura
 
