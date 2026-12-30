@@ -177,13 +177,14 @@ h2 {
     background: var(--bg);
 }
 
-/* Highlighted product card (top 25-30%) */
+/* Highlighted product card (min 25-30%, grows with multi-line names) */
 .highlight-card {
     flex: 0 0 auto;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    height: clamp(190px, 27dvh, 260px);
+    height: auto;
+    min-height: clamp(190px, 27dvh, 260px);
     padding: 10px 12px 10px;
     background: var(--surface);
     border-bottom: 1px solid var(--line);
@@ -196,38 +197,30 @@ h2 {
     flex: 1 1 auto;
     flex-direction: column;
     gap: 2px;
-    min-height: 0;
-    overflow: hidden;
+    min-height: auto;
+    overflow: visible;
 }
 
 .highlight-name {
+    flex: 0 0 auto;
     margin: 0;
-    overflow: hidden;
+    overflow: visible;
     font-size: 1rem;
     line-height: 1.25;
     overflow-wrap: anywhere;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
 }
 
 .highlight-meta {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     gap: 6px;
     margin-top: 3px;
 }
 
-.highlight-meta-label {
-    color: var(--muted);
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
 .highlight-barcode {
-    min-height: 0;
+    flex: 0 0 auto;
+    min-height: auto;
     margin-top: 4px;
     color: var(--barcode-code);
 }

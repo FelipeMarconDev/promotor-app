@@ -842,10 +842,7 @@
         elements.highlightName.textContent = product.name || "Produto sem nome";
         elements.highlightMeta.replaceChildren();
         if (product.expiresAt) {
-            const label = document.createElement("span");
-            label.className = "highlight-meta-label";
-            label.textContent = "Validade";
-            elements.highlightMeta.append(label, createExpiryPill(product));
+            elements.highlightMeta.append(createExpiryPill(product));
         }
         product.tags.forEach((tag) => elements.highlightMeta.append(createCategoryPill(tag)));
         elements.highlightMeta.hidden = elements.highlightMeta.childElementCount === 0;
