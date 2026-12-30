@@ -656,7 +656,7 @@
         if (event.target.closest(".product-drag")) return;
         const card = event.target.closest(".product-card");
         if (!card) return;
-        selectProduct(card.dataset.barcode);
+        activateListProduct(card.dataset.barcode);
     }
 
     function handleListKeydown(event) {
@@ -665,7 +665,23 @@
         const card = event.target.closest(".product-card");
         if (!card) return;
         event.preventDefault();
-        selectProduct(card.dataset.barcode);
+        activateListProduct(card.dataset.barcode);
+    }
+
+    function activateListProduct(barcode) {
+        if (!barcode) return;
+
+        if (markedOnly && barcode === selectedBarcode) {
+            const product = products.find((entry) => entry.barcode === barcode);
+            if (!product) return;
+            product.marked = false;
+            saveProducts();
+            render();
+            showToast("Marcação removida.");
+            return;
+        }
+
+        selectProduct(barcode);
     }
 
     function handleListPointerDown(event) {
